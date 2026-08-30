@@ -1,0 +1,161 @@
+case_id,concept_tag,severity,symptom,topology_note,show_output,expected_fault,osi_layer
+C01,VLAN,High,"PC1 (VLAN 20, SW1) cannot reach Server1 (VLAN 20, SW2). PC1 can ping its own gateway and other hosts in VLAN 20 on SW1.",SW1---trunk(Gi0/1)---SW2. PC1 on SW1 Fa0/5 (VLAN20). Server1 on SW2 Fa0/10 (VLAN20).,"SW1# show interfaces trunk
+Port      Mode    Encapsulation  Status     Native vlan
+Gi0/1     on      802.1q         trunking   1
+Port      Vlans allowed on trunk
+Gi0/1     1,10,30
+SW2# show interfaces trunk
+Port      Mode    Encapsulation  Status     Native vlan
+Gi0/1     on      802.1q         trunking   1
+Port      Vlans allowed on trunk
+Gi0/1     1,10,20,30","Trunk on SW1 (Gi0/1) has 'switchport trunk allowed vlan' set to 1,10,30 -- VLAN 20 is not permitted across the trunk, so VLAN 20 traffic from SW1 never reaches SW2.",Layer 2
+C02,VLAN,Medium,PC2 plugged into SW1 Fa0/8 gets no link-layer connectivity at all; port LED is amber and interface never comes up in 'connected' state.,SW1 Fa0/8 configured as access port for VLAN 50.,"SW1# show vlan brief
+VLAN Name                             Status    Ports
+1    default                          active    Gi0/1, Gi0/2
+10   Sales                             active    Fa0/1-4
+30   Servers                           active    Fa0/9-12
+SW1# show interfaces Fa0/8 switchport
+Name: Fa0/8
+Administrative Mode: static access
+Access Mode VLAN: 50 (Inactive)","VLAN 50 does not exist in the switch's VLAN database (only 1, 10, 30 are defined), so Fa0/8's access VLAN is inactive and the port cannot forward traffic.",Layer 2
+C03,VLAN,Medium,PC3 was moved to the Finance VLAN by IT but is still receiving an IP address and connectivity consistent with the old Sales VLAN.,SW1 Fa0/6 should be reassigned from VLAN 10 (Sales) to VLAN 40 (Finance).,"SW1# show running-config interface fa0/6
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 10
+ no shutdown",Fa0/6 access VLAN was never changed from 10 to 40; the port config still assigns PC3 to the old Sales VLAN.,Layer 2
+C04,VLAN,Low,Intermittent connectivity and CDP native VLAN mismatch warnings logged between SW1 and SW2; some untagged traffic seems to land in the wrong VLAN.,"SW1---trunk(Gi0/2)---SW2, both carrying VLANs 1,10,20.","SW1# show interfaces gi0/2 trunk
+Port      Mode    Encapsulation  Status     Native vlan
+Gi0/2     on      802.1q         trunking   1
+SW2# show interfaces gi0/2 trunk
+Port      Mode    Encapsulation  Status     Native vlan
+Gi0/2     on      802.1q         trunking   99
+%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/2","Native VLAN mismatch on the trunk (SW1 = VLAN 1, SW2 = VLAN 99) causes untagged frames to be misdelivered between VLANs.",Layer 2
+C05,Gateway,High,"PC4 (192.168.30.10/24) can ping other hosts on its own subnet but cannot reach anything outside VLAN 30, including the router.",R1 Gi0/0/1.30 is configured as 192.168.30.1/24 for VLAN 30.,"PC4> ipconfig
+IP Address.....: 192.168.30.10
+Subnet Mask.....: 255.255.255.0
+Default Gateway.: 192.168.30.100
+PC4> ping 192.168.30.1
+Request timed out. (4/4)",PC4's default gateway (192.168.30.100) does not match the router subinterface IP (192.168.30.1); the gateway field is misconfigured.,Layer 3
+C06,Gateway,Medium,PC5 can communicate with every device on its local subnet but 'ping 8.8.8.8' and any off-subnet destination fail with 'Destination host unreachable' generated locally.,PC5 statically addressed on VLAN 10.,"PC5> ipconfig
+IP Address.....: 192.168.10.55
+Subnet Mask.....: 255.255.255.0
+Default Gateway.: 0.0.0.0","No default gateway is configured on PC5, so the PC has no route off its local subnet.",Layer 3
+C07,Gateway,High,"All hosts in VLAN 40 lost connectivity to everything, including their own gateway, at the same time.",R1 Gi0/0/1.40 is the gateway for VLAN 40.,"R1# show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0/1.10 192.168.10.1   YES manual up                    up
+GigabitEthernet0/0/1.40 192.168.40.1   YES manual administratively down down","The router subinterface for VLAN 40 (Gi0/0/1.40) is administratively down, taking the entire VLAN's gateway offline.",Layer 3
+C08,Gateway,Medium,"PC6 has intermittent connectivity to the gateway -- pings alternate between success and 'Reply from 192.168.20.1: Destination host unreachable', and MAC table for the gateway IP keeps flapping.",VLAN 20 gateway should only be R1 Gi0/0/1.20.,"R1# show ip interface brief | include 20
+GigabitEthernet0/0/1.20 192.168.20.1   YES manual up   up
+SW1# show ip arp | include 192.168.20.1
+Internet  192.168.20.1   -   0050.0000.AAAA  ARPA  Vlan20
+Internet  192.168.20.1   -   0050.0000.BBBB  ARPA  Vlan20","Duplicate IP address 192.168.20.1 -- a second device (likely a misconfigured PC or rogue router) is also using the gateway address, causing ARP flapping.",Layer 3
+C09,DHCP,Medium,"New PCs added to VLAN 10 get 'Automatic Private IP Addressing failed' / APIPA 169.254.x.x address instead of a DHCP lease, while existing PCs still work.",R1 is the DHCP server for VLAN 10 (192.168.10.0/24).,"R1# show ip dhcp pool SALES
+Pool SALES :
+ Network         : 192.168.10.0    mask 255.255.255.0
+ Leased addresses : 254
+ Excluded addresses : 192.168.10.1 - 192.168.10.1","The DHCP pool for VLAN 10 has 254 leases active out of a possible 254 usable addresses -- the pool is exhausted, so new clients cannot obtain a lease.",Layer 7
+C10,DHCP,Medium,"PCs in VLAN 30 receive an IP address via DHCP, but the assigned default gateway is unreachable and doesn't match the router's actual interface address.",Router Gi0/0/1.30 is 192.168.30.1/24.,"R1# show run | section ip dhcp pool SERVERS
+ip dhcp pool SERVERS
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.254
+ dns-server 8.8.8.8","The DHCP pool's default-router option (192.168.30.254) does not match the router's real interface IP (192.168.30.1), so clients get a gateway that doesn't exist.",Layer 7
+C11,DHCP,High,"PCs in VLAN 40, a remote subnet reached only through R1, never receive a DHCP-assigned address at all; DHCP works fine for VLANs directly attached to the DHCP server's own subnet.",DHCP server is a dedicated host at 192.168.99.10; VLAN 40 clients sit behind router R1.,"R1# show run interface gi0/0/1.40
+interface GigabitEthernet0/0/1.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0","No 'ip helper-address 192.168.99.10' is configured on Gi0/0/1.40, so DHCP broadcast requests from VLAN 40 are never relayed to the remote DHCP server.",Layer 3
+C12,DHCP,Medium,"PC7 in VLAN 50 receives an IP address from DHCP, but it is on a completely different subnet than the router's VLAN 50 interface, so the PC cannot reach its gateway.",R1 Gi0/0/1.50 is 192.168.50.1/24.,"R1# show run | section ip dhcp pool GUEST
+ip dhcp pool GUEST
+ network 192.168.5.0 255.255.255.0
+ default-router 192.168.50.1","The DHCP pool network statement (192.168.5.0/24) does not match the actual VLAN 50 subnet (192.168.50.0/24), so leased addresses are unusable on that segment.",Layer 3
+C13,DNS,Low,PC8 can successfully 'ping 192.168.30.20' (Server1) but 'ping server1.netsage.local' fails with 'Ping request could not find host'.,Internal DNS server at 192.168.30.5 serves the netsage.local zone.,"PC8> ipconfig /all
+IP Address.....: 192.168.10.40
+Default Gateway.: 192.168.10.1
+DNS Servers.....: 0.0.0.0","PC8 has no DNS server configured (0.0.0.0), so it cannot resolve any hostnames even though IP connectivity works.",Layer 7
+C14,DNS,Medium,"Every PC behind R1 can ping the DNS server directly but name resolution fails for all of them, and R1's own 'ping server1.netsage.local' also fails.",R1 is configured to do DNS lookups for CLI convenience and clients point at R1's relay.,"R1# show run | include name-server|domain lookup
+ip domain lookup
+ip name-server 192.168.30.50",The configured name-server address (192.168.30.50) is not the real DNS server (192.168.30.5) -- a typo/wrong IP means lookups are sent nowhere useful.,Layer 7
+C15,DNS,Low,"'ping server1.netsage.local' works, but 'ping printer1.netsage.local' fails with unknown host, even though the printer itself is reachable by IP.",Internal DNS server 192.168.30.5 hosts the netsage.local zone with A records for lab devices.,"DNS1# show host-records netsage.local
+server1     A   192.168.30.20
+switch1     A   192.168.30.2",No A record exists for printer1 in the netsage.local zone; the missing DNS entry causes resolution failure for that host specifically.,Layer 7
+C16,DNS,Medium,PC9 can resolve internet names like google.com but cannot resolve internal names such as server1.netsage.local.,Internal DNS server 192.168.30.5 hosts netsage.local; public DNS is 8.8.8.8.,"PC9> ipconfig /all
+IP Address.....: 192.168.10.42
+Default Gateway.: 192.168.10.1
+DNS Servers.....: 8.8.8.8","PC9 is configured only with the public DNS server (8.8.8.8), which has no record of the internal netsage.local zone; it needs the internal DNS server (192.168.30.5).",Layer 7
+C17,Routing,High,PC10 in VLAN 10 (behind R1) cannot reach Server2 in VLAN 60 (behind R2). Traceroute from PC10 dies at R1's own interface.,R1---R2 via a /30 link 10.0.0.0/30; VLAN 60 (192.168.60.0/24) sits behind R2.,"R1# show ip route
+C    192.168.10.0/24 is directly connected, GigabitEthernet0/0/1.10
+C    10.0.0.0/30 is directly connected, Serial0/1/0
+     192.168.60.0/24 is not in the routing table","R1 has no route (static or via a routing protocol) to 192.168.60.0/24, so traffic destined for VLAN 60 is dropped at R1.",Layer 3
+C18,Routing,Medium,"Two directly connected routers, R1 and R2, cannot ping each other across their shared link even though both interfaces show 'up/up'.",R1 Se0/1/0 and R2 Se0/1/0 share a point-to-point link intended to be 10.0.0.0/30.,"R1# show ip interface brief | include Serial
+Serial0/1/0  10.0.0.1   YES manual up   up
+R2# show ip interface brief | include Serial
+Serial0/1/0  10.0.0.5   YES manual up   up","R1 (10.0.0.1) and R2 (10.0.0.5) are configured with masks/addressing that put them in different /30 subnets, so they cannot reach each other at Layer 3 despite the link being physically up.",Layer 3
+C19,Routing,Medium,"R1 and R2 run OSPF but R1's routing table never learns any routes from R2, despite the link between them being up.","R1 and R2 connected via Se0/1/0, both intended to run OSPF area 0.","R1# show ip ospf neighbor
+(no output)
+R1# show run | section router ospf
+router ospf 1
+ network 10.0.0.0 0.0.0.3 area 0
+R2# show run | section router ospf
+router ospf 1
+ network 10.0.0.0 0.0.0.3 area 1","OSPF area mismatch on the shared link -- R1 advertises the network in area 0 while R2 advertises it in area 1, so the OSPF neighbor adjacency never forms and no routes are exchanged.",Layer 3
+C20,Routing,High,Traffic from VLAN 10 toward the internet-simulated network (0.0.0.0/0) is being silently dropped; traceroute shows packets reaching R1 and then disappearing.,R1 should forward default-routed traffic out Se0/1/0 toward the ISP-simulated router.,"R1# show ip route static
+S*   0.0.0.0/0 [1/0] via 10.0.0.10
+R1# show ip interface brief | include Serial
+Serial0/1/0  10.0.0.1   YES manual up   up","The default route's next-hop (10.0.0.10) is not a valid address on R1's connected /30 (10.0.0.0/30, valid host is 10.0.0.2), so the route resolves to a black hole.",Layer 3
+C21,ACL,High,PC gets an IP but cannot reach the web server in VLAN 30; gateway ping works fine. HTTP and HTTPS both fail; ICMP to the server also fails.,R1 applies an inbound ACL on the VLAN 10 subinterface intended to permit only specific traffic toward VLAN 30.,"R1# show access-lists 101
+Extended IP access list 101
+    10 permit tcp any host 192.168.30.20 eq 22
+    20 deny ip any any (124 matches)
+R1# show ip route
+C    192.168.30.0/24 is directly connected, GigabitEthernet0/0/1.30","ACL 101 only permits SSH (tcp/22) to the server and implicitly denies everything else, including ICMP and HTTP/HTTPS -- likely inter-VLAN routing/ACL issue at Layer 3/4 as expected, confirmed by the 124 matches on the deny-all line.",Layer 3/4
+C22,ACL,Medium,"Server1 in VLAN 30 can send requests out to PC11 in VLAN 10, but replies never make it back to Server1 -- the session times out.",ACL 102 is intended to filter traffic entering VLAN 30 from VLAN 10.,"R1# show run interface gi0/0/1.30
+interface GigabitEthernet0/0/1.30
+ ip address 192.168.30.1 255.255.255.0
+ ip access-group 102 out
+R1# show access-lists 102
+Extended IP access list 102
+    10 permit tcp any host 192.168.30.20 eq 80
+    20 deny ip any any","ACL 102 is applied 'out' on Gi0/0/1.30 instead of 'in', so it filters traffic leaving toward VLAN 30 (including return traffic) rather than traffic entering from VLAN 10 as intended.",Layer 3/4
+C23,ACL,Medium,"Host 192.168.10.50 should be explicitly permitted HTTPS to the server, but it is being blocked along with the rest of the subnet.",ACL 103 is meant to deny most of 192.168.10.0/24 except 192.168.10.50.,"R1# show access-lists 103
+Extended IP access list 103
+    10 deny ip 192.168.10.0 0.0.0.255 host 192.168.30.20
+    20 permit tcp host 192.168.10.50 host 192.168.30.20 eq 443","The broad deny statement (line 10) is evaluated before the specific permit for 192.168.10.50 (line 20); since ACL processing stops at first match, the host is denied before the permit is ever reached. The permit and deny need to be reordered.",Layer 3/4
+C24,ACL,Low,Hosts in 192.168.11.0/24 (a newly added subnet in the same building) are unexpectedly being blocked by a rule meant only for 192.168.10.0/24.,ACL 104 filters access to a finance server at 192.168.30.30.,"R1# show access-lists 104
+Extended IP access list 104
+    10 deny ip 192.168.10.0 0.0.1.255 host 192.168.30.30
+    20 permit ip any any","Wildcard mask 0.0.1.255 on line 10 covers both 192.168.10.0/24 and 192.168.11.0/24 (a /23-sized block), unintentionally denying the new subnet too. The wildcard mask should be 0.0.0.255.",Layer 3/4
+C25,NAT,High,All internal PCs can ping each other and their gateway but cannot reach the simulated internet (ISP router) at all.,R1 connects the internal network to an ISP-simulated router via Se0/1/0.,"R1# show ip nat translations
+(empty)
+R1# show run | include ip nat
+ip nat pool INSIDE-POOL 203.0.113.10 203.0.113.20 netmask 255.255.255.0
+ip nat inside source list 1 pool INSIDE-POOL overload","No interfaces are marked 'ip nat inside' or 'ip nat outside' -- NAT is configured but never applied to any interface, so no translations occur.",Layer 3
+C26,NAT,Medium,"PCs in VLAN 10 can reach the internet fine, but PCs in VLAN 20 cannot, even though both are routed through the same R1/NAT setup.",NAT overload is configured on R1 using access-list 1 to define the inside networks.,"R1# show access-lists 1
+Standard IP access list 1
+    10 permit 192.168.10.0 0.0.0.255","NAT access-list 1 only permits the VLAN 10 subnet (192.168.10.0/24); VLAN 20 (192.168.20.0/24) is missing from the list, so it is never translated.",Layer 3
+C27,NAT,Medium,External test host cannot reach the internal web server via its public address 203.0.113.5; internal clients can still reach the server fine.,Static NAT is intended to map 203.0.113.5 (outside) to Server1 at 192.168.30.20 (inside).,"R1# show run | include ip nat inside source static
+ip nat inside source static 192.168.30.200 203.0.113.5","The static NAT entry maps the public address to the wrong inside local address (192.168.30.200 instead of the server's real address, 192.168.30.20).",Layer 3
+C28,NAT,Low,"Internet access works for most PCs most of the time, but during busy periods some PCs suddenly lose the ability to reach external hosts until traffic dies down.","NAT is configured with a fixed pool (not overload/PAT), so each translation consumes one public IP.","R1# show ip nat statistics
+Total active translations: 10 (0 static, 10 dynamic)
+Pool INSIDE-POOL: netmask 255.255.255.0
+        start 203.0.113.10 end 203.0.113.19
+        total addresses 10, allocated 10 (100%), misses 37","The NAT pool has only 10 public addresses and one-to-one (non-overload) translation is used; the pool is fully allocated (100%) with 37 misses, so new translation requests fail once the pool is exhausted.",Layer 3
+C29,Wireless,High,"Guest Wi-Fi clients can reach the internal file server (192.168.30.20), which should never be accessible from the guest network.",Guest SSID maps to VLAN 90; internal server sits in VLAN 30. An ACL was supposed to isolate guest traffic.,"WLC# show wlan 2
+WLAN Identifier.................................. 2
+Profile Name...................................... Guest
+Interface......................................... VLAN90
+R1# show run interface gi0/0/1.90
+interface GigabitEthernet0/0/1.90
+ ip address 192.168.90.1 255.255.255.0
+ (no ip access-group configured)","Likely guest isolation failure -- a security issue. No ACL is applied to the guest VLAN's router subinterface (Gi0/0/1.90), so guest traffic is fully routed to the internal server VLAN with no restriction. Inspect VLAN mapping and ACL rules.",Layer 3
+C30,Wireless,Medium,Laptop cannot associate to the 'NetSage-Corp' SSID; it prompts for a password repeatedly and fails authentication every time despite the correct passphrase being entered.,AP1 broadcasts 'NetSage-Corp' with WPA2-PSK security.,"AP1# show running-config | section wlan
+wlan NetSage-Corp
+ security wpa2 psk set-key ascii 0 CorpWifi2023
+(Client is configured with passphrase: CorpWiFi2023)",Passphrase mismatch -- the AP's configured PSK ('CorpWifi2023') differs in case from what the client is using ('CorpWiFi2023'); WPA2-PSK passphrases are case-sensitive.,Layer 2
+C31,Wireless,Medium,"Wireless clients associate to the 'NetSage-Staff' SSID successfully and get an IP address, but the address is from the guest subnet instead of the staff subnet.",'NetSage-Staff' SSID should map to VLAN 20 (staff); 'Guest' SSID maps to VLAN 90.,"WLC# show wlan summary
+WLAN ID  Profile Name     SSID              Interface
+1        Staff            NetSage-Staff     VLAN90
+2        Guest            Guest             VLAN90","The 'NetSage-Staff' WLAN profile is mapped to the wrong interface (VLAN90, the guest VLAN) instead of VLAN20, so staff clients are dropped into the guest subnet.",Layer 2/3
+C32,Wireless,Low,"Wireless clients near the far end of the building report frequent disconnects and very slow speeds, while clients near the AP have no issues; wired clients are unaffected.",AP1 and AP2 are both set to channel 6 with overlapping coverage in the same area.,"AP1# show controllers dot11Radio0 | include Channel
+Channel: 6 (2437 MHz)
+AP2# show controllers dot11Radio0 | include Channel
+Channel: 6 (2437 MHz)
+Signal-to-noise ratio degraded in overlapping coverage zone","Co-channel interference -- AP1 and AP2 are both configured on channel 6 with overlapping coverage, causing contention and degraded performance; not a security issue.",Layer 1/2

@@ -1,0 +1,575 @@
+<title>NetSage AI Dashboard</title>
+<style>
+  .ns-root {
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --surface-2: #f1f3f6;
+    --surface-3: #eceae3;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --border: rgba(11,11,11,0.10);
+    --border-strong: rgba(11,11,11,0.18);
+    --accent: #2a78d6;
+    --accent-ink: #ffffff;
+
+    --good: #0ca30c;
+    --warning: #fab219;
+    --serious: #ec835a;
+    --critical: #d03b3b;
+
+    --cat-vlan: #2a78d6;
+    --cat-gateway: #eb6834;
+    --cat-dhcp: #1baf7a;
+    --cat-dns: #eda100;
+    --cat-routing: #e87ba4;
+    --cat-acl: #008300;
+    --cat-nat: #4a3aa7;
+    --cat-wireless: #e34948;
+
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    .ns-root:not([data-theme="light"]) {
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --surface-2: #212120;
+      --surface-3: #292927;
+      --text-primary: #ffffff;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+      --accent: #3987e5;
+
+      --cat-vlan: #3987e5;
+      --cat-gateway: #d95926;
+      --cat-dhcp: #199e70;
+      --cat-dns: #c98500;
+      --cat-routing: #d55181;
+      --cat-acl: #008300;
+      --cat-nat: #9085e9;
+      --cat-wireless: #e66767;
+      color-scheme: dark;
+    }
+  }
+  .ns-root[data-theme="dark"] {
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --surface-2: #212120;
+    --surface-3: #292927;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #898781;
+    --border: rgba(255,255,255,0.10);
+    --border-strong: rgba(255,255,255,0.18);
+    --accent: #3987e5;
+
+    --cat-vlan: #3987e5;
+    --cat-gateway: #d95926;
+    --cat-dhcp: #199e70;
+    --cat-dns: #c98500;
+    --cat-routing: #d55181;
+    --cat-acl: #008300;
+    --cat-nat: #9085e9;
+    --cat-wireless: #e66767;
+    color-scheme: dark;
+  }
+
+  .ns-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 32px clamp(16px, 4vw, 48px) 64px;
+    box-sizing: border-box;
+    min-height: 100%;
+  }
+  .ns-root * { box-sizing: border-box; }
+  .ns-mono {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  }
+
+  .ns-shell { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ---------- Header ---------- */
+  .ns-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+  }
+  .ns-brand { display: flex; align-items: center; gap: 12px; }
+  .ns-brand-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: var(--accent); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, monospace; font-weight: 700; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .ns-title { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+  .ns-subtitle { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+  .ns-header-meta {
+    text-align: right; color: var(--text-muted); font-size: 12px;
+    font-family: ui-monospace, monospace; letter-spacing: 0.01em;
+  }
+
+  /* ---------- KPI row ---------- */
+  .ns-kpis {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+  }
+  .ns-kpi {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .ns-kpi-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-muted); font-weight: 600;
+  }
+  .ns-kpi-value {
+    font-family: ui-monospace, monospace; font-size: 28px; font-weight: 600;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+  }
+  .ns-kpi-sub { font-size: 12px; color: var(--text-secondary); }
+  .ns-kpi.accent .ns-kpi-value { color: var(--accent); }
+
+  /* ---------- Panels ---------- */
+  .ns-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .ns-grid { grid-template-columns: 1fr; } }
+  .ns-panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .ns-panel-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+  .ns-panel-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+
+  /* horizontal bar chart */
+  .ns-hbar-row { display: grid; grid-template-columns: 92px 1fr 84px; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ns-hbar-row:last-child { margin-bottom: 0; }
+  .ns-hbar-label { font-size: 12.5px; color: var(--text-secondary); text-align: right; }
+  .ns-hbar-track { background: var(--surface-2); border-radius: 4px; height: 16px; overflow: hidden; position: relative; }
+  .ns-hbar-fill { height: 100%; border-radius: 4px; min-width: 3px; }
+  .ns-hbar-value { font-family: ui-monospace, monospace; font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+  /* stacked bar */
+  .ns-stack-row { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ns-stack-row:last-child { margin-bottom: 0; }
+  .ns-stack-label { font-size: 12.5px; color: var(--text-secondary); text-align: right; }
+  .ns-stack-track {
+    display: flex; height: 18px; border-radius: 4px; overflow: hidden;
+    background: var(--surface-2); gap: 2px;
+  }
+  .ns-stack-seg { height: 100%; }
+
+  .ns-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; }
+  .ns-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+  .ns-legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* status pill */
+  .ns-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 7px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .ns-pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .ns-pill-accepted { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+  .ns-pill-accepted .ns-pill-dot { background: var(--good); }
+  .ns-pill-edited { background: color-mix(in srgb, var(--warning) 20%, transparent); color: color-mix(in srgb, var(--warning) 65%, var(--text-primary)); }
+  .ns-pill-edited .ns-pill-dot { background: var(--warning); }
+  .ns-pill-rejected { background: color-mix(in srgb, var(--critical) 14%, transparent); color: var(--critical); }
+  .ns-pill-rejected .ns-pill-dot { background: var(--critical); }
+
+  .ns-sev { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+  .ns-sev-stripe { width: 3px; height: 13px; border-radius: 2px; flex-shrink: 0; }
+  .ns-sev-high .ns-sev-stripe { background: var(--critical); }
+  .ns-sev-medium .ns-sev-stripe { background: var(--warning); }
+  .ns-sev-low .ns-sev-stripe { background: var(--good); }
+
+  /* ---------- Table ---------- */
+  .ns-table-panel { padding: 0; overflow: hidden; }
+  .ns-table-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 20px 22px 14px;
+  }
+  .ns-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ns-filter-btn {
+    font: inherit; font-size: 12px; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text-secondary); cursor: pointer; font-weight: 600;
+  }
+  .ns-filter-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+  .ns-filter-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .ns-table-scroll { overflow-x: auto; border-top: 1px solid var(--border); }
+  table.ns-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  .ns-table th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); font-weight: 600; padding: 10px 22px; position: sticky; top: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .ns-table td { padding: 11px 22px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+  .ns-table tbody tr:last-child td { border-bottom: none; }
+  .ns-table tbody tr:hover { background: var(--surface-2); cursor: pointer; }
+  .ns-case-id { font-family: ui-monospace, monospace; font-weight: 700; }
+  .ns-tag-dot { display: inline-flex; align-items: center; gap: 6px; }
+  .ns-tag-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot-color, var(--accent)); flex-shrink: 0; }
+  .ns-root-cause { color: var(--text-secondary); max-width: 360px; }
+  .ns-detail-row td { background: var(--surface-2); padding: 16px 22px 20px; }
+  .ns-detail-row { display: none; }
+  .ns-detail-row.open { display: table-row; }
+  .ns-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 700px) { .ns-detail-grid { grid-template-columns: 1fr; } }
+  .ns-detail-block h4 {
+    margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-muted); font-weight: 700;
+  }
+  .ns-detail-block p { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+  /* ---------- Responsible AI section ---------- */
+  .ns-section-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .ns-section-desc { color: var(--text-secondary); font-size: 13px; margin-bottom: 16px; max-width: 70ch; }
+  .ns-raie-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .ns-raie-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .ns-raie-head { display: flex; justify-content: space-between; align-items: center; }
+  .ns-raie-arrow { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+  .ns-raie-field { font-size: 12.5px; }
+  .ns-raie-field b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 3px; font-weight: 700; }
+  .ns-raie-ai { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--critical); text-decoration-thickness: 1.5px; }
+  .ns-raie-corrected { color: var(--text-primary); }
+
+  .ns-footer { text-align: center; color: var(--text-muted); font-size: 11.5px; padding-top: 8px; }
+</style>
+
+<div class="ns-root">
+  <div class="ns-shell">
+
+    <div class="ns-header">
+      <div class="ns-brand">
+        <div class="ns-brand-mark">NS</div>
+        <div>
+          <div class="ns-title">NetSage AI — Diagnosis Dashboard</div>
+          <div class="ns-subtitle">AI-assisted troubleshooting for Cisco-style lab networks, with mandatory human review</div>
+        </div>
+      </div>
+      <div class="ns-header-meta">cases/cases.csv · ai_diagnosis/results.csv<br/>review/review_log.csv</div>
+    </div>
+
+    <div class="ns-kpis" id="kpi-row"></div>
+
+    <div class="ns-grid">
+      <div class="ns-panel">
+        <div class="ns-panel-title">Cases by fault category</div>
+        <div class="ns-panel-desc">32 cases, evenly sampled across 8 fault categories</div>
+        <div id="chart-concept"></div>
+      </div>
+      <div class="ns-panel">
+        <div class="ns-panel-title">Severity distribution</div>
+        <div class="ns-panel-desc">Rated by the team when the case was written</div>
+        <div id="chart-severity"></div>
+      </div>
+    </div>
+
+    <div class="ns-grid">
+      <div class="ns-panel">
+        <div class="ns-panel-title">Review outcome by fault category</div>
+        <div class="ns-panel-desc">Accepted / Edited / Rejected, per category</div>
+        <div id="chart-decision-concept"></div>
+        <div class="ns-legend" id="legend-decision"></div>
+      </div>
+      <div class="ns-panel">
+        <div class="ns-panel-title">AI self-reported confidence</div>
+        <div class="ns-panel-desc">Confidence the model assigned to its own diagnosis</div>
+        <div id="chart-confidence"></div>
+      </div>
+    </div>
+
+    <div class="ns-grid" id="grid-quality">
+      <div class="ns-panel">
+        <div class="ns-panel-title">Confidence calibration</div>
+        <div class="ns-panel-desc">Share of diagnoses accepted as-is, within each confidence bucket the model assigned itself. A usable tool is accurate when it says "high" and hedges when it isn't.</div>
+        <div id="chart-calibration"></div>
+        <div class="ns-panel-desc" id="calibration-note" style="margin:14px 0 0;"></div>
+      </div>
+      <div class="ns-panel">
+        <div class="ns-panel-title">Evidence grounding</div>
+        <div class="ns-panel-desc">Every <code>evidence</code> field checked against the case's show output by <code>ai_diagnosis/verify_evidence.py</code>.</div>
+        <div id="chart-evidence"></div>
+        <div class="ns-panel-desc" id="evidence-note" style="margin:14px 0 0;"></div>
+      </div>
+    </div>
+
+    <div class="ns-panel ns-table-panel">
+      <div class="ns-table-head">
+        <div>
+          <div class="ns-panel-title">All 32 cases</div>
+          <div class="ns-panel-desc" style="margin-bottom:0;">Click a row to see the AI diagnosis vs. the reviewer's decision</div>
+        </div>
+        <div class="ns-filters" id="filters"></div>
+      </div>
+      <div class="ns-table-scroll">
+        <table class="ns-table">
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>AI confidence</th>
+              <th>Decision</th>
+              <th>AI root cause</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="ns-section-title">Responsible AI log</div>
+      <div class="ns-section-desc">
+        Every case where the AI's diagnosis was corrected or rejected by a human reviewer, with what the model got wrong and why. Full write-up in <span class="ns-mono">review/responsible_ai_log.md</span>.
+      </div>
+      <div class="ns-raie-grid" id="raie-grid"></div>
+    </div>
+
+    <div class="ns-footer">NetSage AI — a decision-support tool, not an autonomous fixer. Every diagnosis is reviewed by a human before any fix is applied.</div>
+  </div>
+</div>
+
+<script id="ns-data" type="application/json">
+{"total_cases": 32, "total_reviewed": 32, "agreement_rate": 0.8438, "by_concept": {"VLAN": 4, "Gateway": 4, "DHCP": 4, "DNS": 4, "Routing": 4, "ACL": 4, "NAT": 4, "Wireless": 4}, "by_severity": {"High": 9, "Medium": 17, "Low": 6}, "by_osi_layer": {"Layer 1/2": 1, "Layer 2": 5, "Layer 2/3": 1, "Layer 3": 15, "Layer 3/4": 4, "Layer 7": 6}, "decision_counts": {"Accepted": 27, "Edited": 4, "Rejected": 1}, "confidence_counts": {"high": 24, "medium": 7, "low": 1}, "decision_by_concept": {"VLAN": {"Accepted": 3, "Edited": 1, "Rejected": 0}, "Gateway": {"Accepted": 4, "Edited": 0, "Rejected": 0}, "DHCP": {"Accepted": 4, "Edited": 0, "Rejected": 0}, "DNS": {"Accepted": 3, "Edited": 1, "Rejected": 0}, "Routing": {"Accepted": 3, "Edited": 1, "Rejected": 0}, "ACL": {"Accepted": 4, "Edited": 0, "Rejected": 0}, "NAT": {"Accepted": 2, "Edited": 1, "Rejected": 1}, "Wireless": {"Accepted": 4, "Edited": 0, "Rejected": 0}}, "severity_by_decision": {"Accepted": {"High": 7, "Medium": 15, "Low": 5}, "Edited": {"High": 2, "Medium": 1, "Low": 1}, "Rejected": {"High": 0, "Medium": 1, "Low": 0}}, "cases": [{"case_id": "C01", "concept_tag": "VLAN", "severity": "High", "ai_confidence": "high", "human_decision": "Edited", "ai_root_cause": "VLAN 20 is not permitted on the trunk between SW1 and SW2, so traffic for that VLAN is dropped at Layer 2.", "corrected_root_cause": "The inbound ACL 101 on the VLAN 10 interface permits only SSH (TCP/22) to the server and then denies other traffic, including HTTP/HTTPS and ICMP, so the intended non-SSH traffic is blocked.", "reviewer_notes": "The AI attributed the issue to no ACL being applied to the guest VLAN/subinterface and unrestricted routing to VLAN 30. That is a different fault from the evidence; the actual problem is ACL 101 on VLAN 10 restricting traffic to SSH.", "osi_correct": true, "answer_key_overlap": 0.5, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C02", "concept_tag": "VLAN", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The access port is assigned to VLAN 50, but VLAN 50 does not exist or is inactive, so the port stays in an unusable state and never comes up.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.4286, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C03", "concept_tag": "VLAN", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The access port fa0/6 is still configured for VLAN 10, so the PC continues to receive a Sales VLAN address and policies.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.6, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C04", "concept_tag": "VLAN", "severity": "Low", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "Native VLAN mismatch on the trunk between SW1 and SW2; SW1 uses VLAN\u202f1 as native while SW2 uses VLAN\u202f99, causing untagged frames to be placed in the wrong VLAN and resulting in intermittent connectivity.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.7857, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C05", "concept_tag": "Gateway", "severity": "High", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "PC4 is using an incorrect default gateway (192.168.30.100) that does not exist on the router; the router's VLAN 30 interface is actually 192.168.30.1, so the host cannot reach any off\u2011subnet destination.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.6, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "FROM_CONTEXT", "evidence_passes": true}, {"case_id": "C06", "concept_tag": "Gateway", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "PC5 has no default gateway configured, so it cannot forward traffic to any off\u2011subnet address and generates 'Destination host unreachable' locally.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.8333, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C07", "concept_tag": "Gateway", "severity": "High", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The VLAN 40 gateway interface is administratively shut down, so hosts cannot reach their default gateway.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.4545, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C08", "concept_tag": "Gateway", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "Duplicate IP/MAC conflict on VLAN 20 \u2013 two different MAC addresses (0050.0000.AAAA and 0050.0000.BBBB) are associated with the gateway IP 192.168.20.1, causing ARP flapping and intermittent reachability.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.6, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C09", "concept_tag": "DHCP", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The DHCP pool for VLAN\u202f10 is exhausted \u2013 it shows 254 leased addresses out of a /24, leaving no free addresses for new clients.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.6154, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "DERIVED", "evidence_passes": true}, {"case_id": "C10", "concept_tag": "DHCP", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The DHCP pool for VLAN\u202f30 is configured with an incorrect default\u2011router address (192.168.30.254) that does not exist on the router, so clients receive an unreachable gateway.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.5833, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "DERIVED", "evidence_passes": true}, {"case_id": "C11", "concept_tag": "DHCP", "severity": "High", "ai_confidence": "medium", "human_decision": "Accepted", "ai_root_cause": "DHCP requests from VLAN\u202f40 never reach the DHCP server because the router interface for that VLAN lacks a DHCP relay (ip helper-address) configuration.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.5455, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C12", "concept_tag": "DHCP", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The DHCP pool GUEST is configured with the wrong network (192.168.5.0/24) while the VLAN 50 interface is 192.168.50.1/24, so clients receive addresses that are not on the router's subnet and cannot reach their gateway.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.5, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "FROM_CONTEXT", "evidence_passes": true}, {"case_id": "C13", "concept_tag": "DNS", "severity": "Low", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The PC has no DNS server configured (DNS Servers: 0.0.0.0), so it cannot resolve server1.netsage.local despite being able to reach the host by IP.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.375, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "FROM_CONTEXT", "evidence_passes": true}, {"case_id": "C14", "concept_tag": "DNS", "severity": "Medium", "ai_confidence": "low", "human_decision": "Edited", "ai_root_cause": "The router can reach the DNS server at layer\u20113 (ping works) but DNS queries are not getting a response, most likely because UDP/TCP port\u202f53 traffic is being blocked (e.g., by an ACL on the interface toward the DNS server) or the DNS server is not listening on the address the router is using.", "corrected_root_cause": "The PC is configured with the wrong DNS server address: 192.168.30.50 instead of the actual DNS server 192.168.30.5, so DNS queries are sent to the wrong host despite Layer-3 connectivity.", "reviewer_notes": "AI correctly identified a DNS-specific failure, but speculated about port 53 filtering or the DNS service being down. The actual fault is the misconfigured DNS server IP.", "osi_correct": false, "answer_key_overlap": 0.1, "low_overlap": true, "quote_verdict": "PARAPHRASED", "identifier_verdict": "ASSERTED_ABSENT", "evidence_passes": true}, {"case_id": "C15", "concept_tag": "DNS", "severity": "Low", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The DNS zone does not contain an A record for printer1.netsage.local, so the name cannot be resolved even though the device is reachable by IP.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.3636, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "ASSERTED_ABSENT", "evidence_passes": true}, {"case_id": "C16", "concept_tag": "DNS", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The client is configured to use only the public DNS server (8.8.8.8), which has no knowledge of the internal zone netsage.local, so internal names cannot be resolved.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.6, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "ASSERTED_ABSENT", "evidence_passes": true}, {"case_id": "C17", "concept_tag": "Routing", "severity": "High", "ai_confidence": "medium", "human_decision": "Accepted", "ai_root_cause": "R1 has no route to the 192.168.60.0/24 network, so traffic from PC10 is dropped at R1.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.5, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C18", "concept_tag": "Routing", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The two serial interfaces are configured with IP addresses that are not in the same /30 subnet, so they cannot communicate at Layer 3 despite the link being up.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.3571, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "ASSERTED_ABSENT", "evidence_passes": true}, {"case_id": "C19", "concept_tag": "Routing", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "OSPF adjacency fails because R1 and R2 are configured in different OSPF areas (R1 area 0, R2 area 1), so they will never become neighbors and R1 will not learn R2's routes.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.6, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C20", "concept_tag": "Routing", "severity": "High", "ai_confidence": "medium", "human_decision": "Edited", "ai_root_cause": "The default route is present, but traffic from internal VLANs likely never gets NATed before exiting the serial interface, so the ISP-simulated router drops the packets with no reply, causing the silent drop.", "corrected_root_cause": "R1 has a default route using next-hop 10.0.0.10, which is not a valid reachable next hop on R1's connected 10.0.0.0/30 network, so the route resolves to a black hole.", "reviewer_notes": "AI attributed the failure to the ISP-simulated router dropping traffic because of NAT. The actual fault occurs on R1: its configured next hop is invalid.", "osi_correct": false, "answer_key_overlap": 0.1538, "low_overlap": true, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C21", "concept_tag": "ACL", "severity": "High", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The inbound ACL on the VLAN\u202f10 subinterface only permits SSH (port\u202f22) to the server and then denies all other IP traffic, so HTTP/HTTPS and ICMP are being blocked.", "corrected_root_cause": "", "reviewer_notes": "AI root cause matches the evidence: the inbound ACL on VLAN 10 permits only SSH to the server and denies other traffic, including HTTP/HTTPS and ICMP.", "osi_correct": true, "answer_key_overlap": 0.2273, "low_overlap": true, "quote_verdict": "QUOTED", "identifier_verdict": "DERIVED", "evidence_passes": true}, {"case_id": "C22", "concept_tag": "ACL", "severity": "Medium", "ai_confidence": "medium", "human_decision": "Accepted", "ai_root_cause": "The outbound ACL 102 on the VLAN 30 subinterface permits only new TCP connections to 192.168.30.20 port 80 and then denies everything else, so return traffic (e.g., TCP ACK/FIN or other protocols) from PC11 is being dropped, causing the one\u2011way communication.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.3571, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C23", "concept_tag": "ACL", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The ACL denies the entire 192.168.10.0/24 subnet before the specific permit for 192.168.10.50, so traffic from .50 matches line 10 and is dropped.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.35, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "DERIVED", "evidence_passes": true}, {"case_id": "C24", "concept_tag": "ACL", "severity": "Low", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The ACL mask is too broad \u2013 0.0.1.255 matches both 192.168.10.0/24 and 192.168.11.0/24, so traffic from the new subnet is also denied.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.4286, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "FROM_CONTEXT", "evidence_passes": true}, {"case_id": "C25", "concept_tag": "NAT", "severity": "High", "ai_confidence": "medium", "human_decision": "Accepted", "ai_root_cause": "NAT is defined but the interfaces lack the required 'ip nat inside' / 'ip nat outside' statements, so no traffic is being translated and the ISP router never sees internal packets.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.5, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C26", "concept_tag": "NAT", "severity": "Medium", "ai_confidence": "medium", "human_decision": "Rejected", "ai_root_cause": "NAT overload ACL 1 only includes the 192.168.10.0/24 network, so traffic from VLAN 20 is not matched for NAT and therefore cannot reach the internet.", "corrected_root_cause": "The NAT configuration uses a 10-address public NAT pool in one-to-one/non-overload mode. The pool is fully allocated, so additional translation requests fail.", "reviewer_notes": "AI invented a 192.168.10.0/24 NAT-match subnet that was not provided by the evidence. The actual issue is exhaustion of the 10-address NAT pool, not a missing VLAN 20 NAT match.", "osi_correct": true, "answer_key_overlap": 0.4167, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "HALLUCINATED", "evidence_passes": false}, {"case_id": "C27", "concept_tag": "NAT", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The static NAT entry maps the wrong inside address (192.168.30.200) to the public IP, so external traffic is being translated to a non\u2011existent server.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.9, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C28", "concept_tag": "NAT", "severity": "Low", "ai_confidence": "high", "human_decision": "Edited", "ai_root_cause": "The NAT pool is fully allocated (10/10 addresses) and additional outbound connections are being dropped, causing intermittent loss of Internet access during high traffic periods.", "corrected_root_cause": "The NAT pool contains only 10 public addresses and is configured for one-to-one, non-overload translation. The pool is fully allocated, so new outbound translation attempts fail.", "reviewer_notes": "AI identified pool exhaustion correctly, but the root cause is incomplete: it should explicitly identify the 10-address one-to-one pool and lack of PAT/overload rather than simply describing connections being dropped.", "osi_correct": false, "answer_key_overlap": 0.25, "low_overlap": true, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C29", "concept_tag": "Wireless", "severity": "High", "ai_confidence": "medium", "human_decision": "Accepted", "ai_root_cause": "Guest VLAN traffic is not being filtered because no ACL is applied to the guest subinterface, allowing unrestricted routing to VLAN 30.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.2222, "low_overlap": true, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C30", "concept_tag": "Wireless", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The pre\u2011shared key configured on the AP ('CorpWifi2023') does not match the passphrase entered by the client ('CorpWiFi2023'), causing WPA2\u2011PSK authentication to fail.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.4, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}, {"case_id": "C31", "concept_tag": "Wireless", "severity": "Medium", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "The Staff WLAN is incorrectly mapped to VLAN90, so clients receive an address from the guest subnet instead of the intended staff subnet.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": false, "answer_key_overlap": 0.5714, "low_overlap": false, "quote_verdict": "PARAPHRASED", "identifier_verdict": "ASSERTED_ABSENT", "evidence_passes": true}, {"case_id": "C32", "concept_tag": "Wireless", "severity": "Low", "ai_confidence": "high", "human_decision": "Accepted", "ai_root_cause": "Co\u2011channel interference from two APs using the same channel (6) in overlapping coverage, causing degraded SNR and client disconnects at the edge of the radio cells.", "corrected_root_cause": "", "reviewer_notes": "", "osi_correct": true, "answer_key_overlap": 0.5, "low_overlap": false, "quote_verdict": "QUOTED", "identifier_verdict": "LITERAL", "evidence_passes": true}], "scoring": {"concept_accuracy": 0.875, "osi_accuracy": 0.7188, "root_cause_score": 0.9062, "by_confidence": {"high": {"n": 24, "accepted_rate": 0.9167, "root_cause_score": 0.9583, "osi_accuracy": 0.75}, "medium": {"n": 7, "accepted_rate": 0.7143, "root_cause_score": 0.7857, "osi_accuracy": 0.7143}, "low": {"n": 1, "accepted_rate": 0.0, "root_cause_score": 0.5, "osi_accuracy": 0.0}}, "osi_confusion": [{"expected": "Layer 3", "predicted": "Layer 3/4", "count": 3}, {"expected": "Layer 3", "predicted": "Layer 2", "count": 2}, {"expected": "Layer 7", "predicted": "Layer 3", "count": 2}, {"expected": "Layer 7", "predicted": "Layer 3/4", "count": 1}, {"expected": "Layer 2/3", "predicted": "Layer 2", "count": 1}], "answer_key_overlap": 0.4756, "answer_key_agreement": {"low_overlap_threshold": 0.34, "flagged_by_overlap": ["C14", "C20", "C21", "C28", "C29"], "corrected_by_human": ["C01", "C14", "C20", "C26", "C28"], "flagged_and_corrected": ["C14", "C20", "C28"], "flagged_but_accepted": ["C21", "C29"], "corrected_but_not_flagged": ["C01", "C26"], "precision": 0.6, "recall": 0.6}}, "evidence": {"verbatim_quote_rate": 0.9375, "no_hallucinated_identifier_rate": 0.9688, "identifier_verdict_counts": {"LITERAL": 18, "FROM_CONTEXT": 4, "DERIVED": 4, "ASSERTED_ABSENT": 5, "HALLUCINATED": 1}, "flagged_cases": [{"case_id": "C26", "concept_tag": "NAT", "hallucinated": ["192.168.20.0/24"], "evidence": "show access-lists 1 displays only '10 permit 192.168.10.0 0.0.0.255' and no entry for 192.168.20.0/24."}]}}
+</script>
+
+<script>
+(function () {
+  const data = JSON.parse(document.getElementById('ns-data').textContent);
+  const root = document.querySelector('.ns-root');
+  const cs = getComputedStyle(root);
+  const v = (name) => cs.getPropertyValue(name).trim();
+
+  const CONCEPT_ORDER = ["VLAN", "Gateway", "DHCP", "DNS", "Routing", "ACL", "NAT", "Wireless"];
+  const conceptColor = (c) => `var(--cat-${c.toLowerCase()})`;
+  const DECISION_COLOR = { Accepted: 'var(--good)', Edited: 'var(--warning)', Rejected: 'var(--critical)' };
+  const SEV_COLOR = { High: 'var(--critical)', Medium: 'var(--warning)', Low: 'var(--good)' };
+  const CONF_COLOR = { high: 'var(--good)', medium: 'var(--warning)', low: 'var(--critical)' };
+
+  // ---------- KPI row ----------
+  const kpiRow = document.getElementById('kpi-row');
+  const corrected = data.decision_counts.Edited + data.decision_counts.Rejected;
+  const kpis = [
+    { label: 'Total cases', value: data.total_cases, sub: 'across 8 fault categories', accent: false },
+    { label: 'AI–human agreement', value: Math.round(data.agreement_rate * 100) + '%', sub: `${data.decision_counts.Accepted} of ${data.total_reviewed} accepted as-is`, accent: true },
+    { label: 'Corrected by human', value: corrected, sub: `${data.decision_counts.Edited} edited · ${data.decision_counts.Rejected} rejected`, accent: false },
+    { label: 'High severity cases', value: data.by_severity.High, sub: 'require priority review', accent: false },
+  ];
+  if (data.evidence) {
+    kpis.push({
+      label: 'Evidence grounded',
+      value: Math.round(data.evidence.no_hallucinated_identifier_rate * 100) + '%',
+      sub: `${Math.round(data.evidence.verbatim_quote_rate * 100)}% quote the output verbatim`,
+      accent: false,
+    });
+  }
+  if (data.scoring) {
+    kpis.push({
+      label: 'OSI layer accuracy',
+      value: Math.round(data.scoring.osi_accuracy * 100) + '%',
+      sub: `concept tag ${Math.round(data.scoring.concept_accuracy * 100)}%`,
+      accent: false,
+    });
+    const aka = data.scoring.answer_key_agreement;
+    kpis.push({
+      label: 'Answer-key overlap',
+      value: Math.round(data.scoring.answer_key_overlap * 100) + '%',
+      sub: aka ? `${aka.flagged_by_overlap.length} cases flagged, ${Math.round(aka.precision * 100)}% also corrected by a human` : 'vs expected_fault',
+      accent: false,
+    });
+  }
+  kpiRow.innerHTML = kpis.map(k => `
+    <div class="ns-kpi ${k.accent ? 'accent' : ''}">
+      <div class="ns-kpi-label">${k.label}</div>
+      <div class="ns-kpi-value">${k.value}</div>
+      <div class="ns-kpi-sub">${k.sub}</div>
+    </div>`).join('');
+
+  // ---------- Horizontal bar: cases by concept ----------
+  const maxConcept = Math.max(...Object.values(data.by_concept));
+  document.getElementById('chart-concept').innerHTML = CONCEPT_ORDER.map(c => {
+    const val = data.by_concept[c] || 0;
+    const pct = (val / maxConcept) * 100;
+    return `<div class="ns-hbar-row">
+      <div class="ns-hbar-label">${c}</div>
+      <div class="ns-hbar-track"><div class="ns-hbar-fill" style="width:${pct}%;background:${conceptColor(c)}"></div></div>
+      <div class="ns-hbar-value">${val} cases</div>
+    </div>`;
+  }).join('');
+
+  // ---------- Horizontal bar: severity ----------
+  const sevOrder = ['High', 'Medium', 'Low'];
+  const maxSev = Math.max(...Object.values(data.by_severity));
+  document.getElementById('chart-severity').innerHTML = sevOrder.map(s => {
+    const val = data.by_severity[s] || 0;
+    const pct = (val / maxSev) * 100;
+    return `<div class="ns-hbar-row">
+      <div class="ns-hbar-label">${s}</div>
+      <div class="ns-hbar-track"><div class="ns-hbar-fill" style="width:${pct}%;background:${SEV_COLOR[s]}"></div></div>
+      <div class="ns-hbar-value">${val} cases</div>
+    </div>`;
+  }).join('');
+
+  // ---------- Stacked bar: decision by concept ----------
+  const decisionOrder = ['Accepted', 'Edited', 'Rejected'];
+  document.getElementById('chart-decision-concept').innerHTML = CONCEPT_ORDER.map(c => {
+    const d = data.decision_by_concept[c];
+    const total = decisionOrder.reduce((s, k) => s + d[k], 0) || 1;
+    const segs = decisionOrder.filter(k => d[k] > 0).map(k =>
+      `<div class="ns-stack-seg" style="width:${(d[k] / total) * 100}%;background:${DECISION_COLOR[k]}" title="${k}: ${d[k]}"></div>`
+    ).join('');
+    return `<div class="ns-stack-row">
+      <div class="ns-stack-label">${c}</div>
+      <div class="ns-stack-track">${segs}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('legend-decision').innerHTML = decisionOrder.map(k =>
+    `<div class="ns-legend-item"><span class="ns-legend-swatch" style="background:${DECISION_COLOR[k]}"></span>${k} (${data.decision_counts[k]})</div>`
+  ).join('');
+
+  // ---------- Bar: confidence ----------
+  const confOrder = ['high', 'medium', 'low'];
+  const maxConf = Math.max(...Object.values(data.confidence_counts));
+  document.getElementById('chart-confidence').innerHTML = confOrder.map(k => {
+    const val = data.confidence_counts[k] || 0;
+    const pct = (val / maxConf) * 100;
+    return `<div class="ns-hbar-row">
+      <div class="ns-hbar-label" style="text-transform:capitalize">${k}</div>
+      <div class="ns-hbar-track"><div class="ns-hbar-fill" style="width:${pct}%;background:${CONF_COLOR[k]}"></div></div>
+      <div class="ns-hbar-value">${val} cases</div>
+    </div>`;
+  }).join('');
+
+  // ---------- Filters + table ----------
+  let activeFilter = 'All';
+  const filters = ['All', ...decisionOrder];
+  const filtersEl = document.getElementById('filters');
+  function renderFilters() {
+    filtersEl.innerHTML = filters.map(f =>
+      `<button class="ns-filter-btn ${f === activeFilter ? 'active' : ''}" data-f="${f}">${f}${f !== 'All' ? ' (' + data.decision_counts[f] + ')' : ''}</button>`
+    ).join('');
+    filtersEl.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => { activeFilter = btn.dataset.f; renderFilters(); renderTable(); });
+    });
+  }
+
+  const pillClass = { Accepted: 'ns-pill-accepted', Edited: 'ns-pill-edited', Rejected: 'ns-pill-rejected' };
+  const sevClass = { High: 'ns-sev-high', Medium: 'ns-sev-medium', Low: 'ns-sev-low' };
+
+  function renderTable() {
+    const tbody = document.getElementById('table-body');
+    const rows = data.cases.filter(c => activeFilter === 'All' || c.human_decision === activeFilter);
+    tbody.innerHTML = rows.map((c, i) => `
+      <tr class="ns-row" data-idx="${i}">
+        <td class="ns-case-id">${c.case_id}</td>
+        <td><span class="ns-tag-dot" style="--dot-color:${conceptColor(c.concept_tag)}">${c.concept_tag}</span></td>
+        <td><span class="ns-sev ${sevClass[c.severity]}"><span class="ns-sev-stripe"></span>${c.severity}</span></td>
+        <td class="ns-mono" style="text-transform:capitalize;color:${CONF_COLOR[c.ai_confidence]}">${c.ai_confidence}</td>
+        <td><span class="ns-pill ${pillClass[c.human_decision]}"><span class="ns-pill-dot"></span>${c.human_decision}</span></td>
+        <td class="ns-root-cause">${c.ai_root_cause}</td>
+      </tr>
+      <tr class="ns-detail-row" data-detail-for="${i}"><td colspan="6">
+        <div class="ns-detail-grid">
+          <div class="ns-detail-block">
+            <h4>AI diagnosis</h4>
+            <p>${c.ai_root_cause}</p>
+          </div>
+          <div class="ns-detail-block">
+            <h4>${c.corrected_root_cause ? 'Reviewer correction' : 'Reviewer notes'}</h4>
+            <p>${c.corrected_root_cause || c.reviewer_notes}</p>
+          </div>
+          ${c.corrected_root_cause ? `<div class="ns-detail-block" style="grid-column:1/-1"><h4>Why</h4><p>${c.reviewer_notes}</p></div>` : ''}
+        </div>
+      </td></tr>
+    `).join('');
+
+    tbody.querySelectorAll('.ns-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const detail = tbody.querySelector(`.ns-detail-row[data-detail-for="${row.dataset.idx}"]`);
+        detail.classList.toggle('open');
+      });
+    });
+  }
+
+  renderFilters();
+  renderTable();
+
+  // ---------- Calibration: accepted rate within each confidence bucket ----------
+  const calEl = document.getElementById('chart-calibration');
+  if (data.scoring && data.scoring.by_confidence) {
+    const cal = data.scoring.by_confidence;
+    calEl.innerHTML = confOrder.filter(k => cal[k] && cal[k].n).map(k => {
+      const b = cal[k];
+      return `<div class="ns-hbar-row">
+        <div class="ns-hbar-label" style="text-transform:capitalize">${k} (n=${b.n})</div>
+        <div class="ns-hbar-track"><div class="ns-hbar-fill" style="width:${b.accepted_rate * 100}%;background:${CONF_COLOR[k]}"></div></div>
+        <div class="ns-hbar-value">${Math.round(b.accepted_rate * 100)}% accepted</div>
+      </div>`;
+    }).join('');
+    const hi = cal.high ? Math.round(cal.high.accepted_rate * 100) : 0;
+    const lo = cal.medium ? Math.round(cal.medium.accepted_rate * 100) : 0;
+    document.getElementById('calibration-note').innerHTML =
+      `Accuracy separates cleanly by stated confidence — ${hi}% accepted at <b>high</b> versus ${lo}% at <b>medium</b>. ` +
+      `That gap is what makes the confidence field worth acting on: a reviewer can triage the medium and low cases first.`;
+  } else {
+    document.getElementById('grid-quality').style.display = 'none';
+  }
+
+  // ---------- Evidence grounding ----------
+  if (data.evidence) {
+    const ev = data.evidence;
+    const VERDICT_COLOR = {
+      LITERAL: 'var(--good)', DERIVED: 'var(--accent, var(--good))',
+      FROM_CONTEXT: 'var(--cat-dns, var(--warning))',
+      ASSERTED_ABSENT: 'var(--warning)', HALLUCINATED: 'var(--critical)'
+    };
+    const VERDICT_LABEL = {
+      LITERAL: 'Quoted from show output', DERIVED: 'Derived from output',
+      FROM_CONTEXT: 'From symptom / topology', ASSERTED_ABSENT: 'Asserts absence',
+      HALLUCINATED: 'Never given to the model'
+    };
+    const counts = ev.identifier_verdict_counts || {};
+    const maxV = Math.max(1, ...Object.values(counts));
+    document.getElementById('chart-evidence').innerHTML =
+      ['LITERAL', 'DERIVED', 'FROM_CONTEXT', 'ASSERTED_ABSENT', 'HALLUCINATED']
+        .filter(k => counts[k])
+        .map(k => `<div class="ns-hbar-row">
+          <div class="ns-hbar-label">${VERDICT_LABEL[k]}</div>
+          <div class="ns-hbar-track"><div class="ns-hbar-fill" style="width:${(counts[k] / maxV) * 100}%;background:${VERDICT_COLOR[k]}"></div></div>
+          <div class="ns-hbar-value">${counts[k]} case${counts[k] === 1 ? '' : 's'}</div>
+        </div>`).join('');
+    const flagged = ev.flagged_cases || [];
+    document.getElementById('evidence-note').innerHTML = flagged.length
+      ? `<b>${flagged.length} flagged:</b> ` + flagged.map(f =>
+          `<span class="ns-mono">${f.case_id}</span> cites <span class="ns-mono">${f.hallucinated.join(', ')}</span>`
+        ).join(' · ') + `. Correct networking, but stating something the model was never given in the symptom, topology note, or show output — a reviewer cannot verify it from the evidence.`
+      : 'Every cited identifier appears in, or is computable from, the show output.';
+  }
+
+  // ---------- Responsible AI cards ----------
+  const raieCases = data.cases.filter(c => c.corrected_root_cause);
+  document.getElementById('raie-grid').innerHTML = raieCases.map(c => `
+    <div class="ns-raie-card">
+      <div class="ns-raie-head">
+        <span class="ns-case-id ns-mono">${c.case_id}</span>
+        <span class="ns-pill ${pillClass[c.human_decision]}"><span class="ns-pill-dot"></span>${c.human_decision}</span>
+      </div>
+      <div class="ns-raie-field"><b>AI said</b><span class="ns-raie-ai">${c.ai_root_cause}</span></div>
+      <div class="ns-raie-arrow">↓ corrected to</div>
+      <div class="ns-raie-field"><b>Reviewer found</b><span class="ns-raie-corrected">${c.corrected_root_cause}</span></div>
+    </div>
+  `).join('');
+})();
+</script>

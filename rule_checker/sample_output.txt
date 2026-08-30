@@ -1,0 +1,44 @@
+======================================================================
+NetSage AI -- Rule Checker Report
+======================================================================
+
+Lab: duplicate_ip (ref: C08)
+----------------------------------------------------------------------
+  [High  ] (duplicate_ip) R1/RogueDevice: IP address 192.168.20.1 is assigned to both R1 (Gi0/0/1.20) and RogueDevice (eth0).
+
+Lab: mask_mismatch (ref: C18)
+----------------------------------------------------------------------
+  [Medium] (mask_mismatch) R1/R2: R1 Se0/1/0 (10.0.0.1/255.255.255.252) and R2 Se0/1/0 (10.0.0.5/255.255.255.252) appear to share a link but are on different subnets (10.0.0.0/30 vs 10.0.0.4/30).
+
+Lab: gateway_mismatch (ref: C05)
+----------------------------------------------------------------------
+  [High  ] (gateway_mismatch) PC4: PC4's gateway 192.168.30.100 is in-subnet but does not match any configured router interface IP.
+
+Lab: interface_down (ref: C07)
+----------------------------------------------------------------------
+  [High  ] (interface_down) R1: R1 Gi0/0/1.40 is administratively down/down.
+
+Lab: missing_vlan (ref: C02)
+----------------------------------------------------------------------
+  [High  ] (interface_down) SW1: SW1 Fa0/8 is up/down.
+  [Medium] (missing_vlan) SW1: SW1 Fa0/8 is assigned to VLAN 50, which is not present in the VLAN database [1, 10, 30].
+
+Lab: missing_route (ref: C17)
+----------------------------------------------------------------------
+  [High  ] (missing_route) R1: R1 has no route covering 192.168.60.0/24; traffic to it will be dropped.
+
+Lab: invalid_next_hop (ref: C20, before fix)
+----------------------------------------------------------------------
+  [High  ] (invalid_next_hop) R1: R1 route to 0.0.0.0/0.0.0.0 uses next hop 10.0.0.10, which is not on any connected subnet (192.168.10.0/24, 10.0.0.0/30); the route resolves to a black hole.
+
+Lab: invalid_next_hop (ref: C20, after fix)
+----------------------------------------------------------------------
+  No issues found.
+
+Lab: clean_lab (no injected faults)
+----------------------------------------------------------------------
+  No issues found.
+
+======================================================================
+Total findings across 9 sample labs: 8
+======================================================================

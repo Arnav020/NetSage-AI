@@ -1,0 +1,528 @@
+{
+  "total": 32,
+  "min_span_chars": 20,
+  "verbatim_quote_rate": 0.9375,
+  "no_hallucinated_identifier_rate": 0.9688,
+  "identifier_verdict_counts": {
+    "LITERAL": 18,
+    "FROM_CONTEXT": 4,
+    "DERIVED": 4,
+    "ASSERTED_ABSENT": 5,
+    "HALLUCINATED": 1
+  },
+  "identifiers_resolved_by_rule": {
+    "context": 4,
+    "derived": 6,
+    "absent": 5
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "concept_tag": "VLAN",
+      "confidence": "high",
+      "evidence": "SW1 trunk shows 'Vlans allowed on trunk ... 1,10,30' while SW2 trunk shows '1,10,20,30'. VLAN 20 is missing on SW1.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 23,
+      "longest_span": "vlans allowed on trunk ",
+      "identifiers_checked": 6,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C02",
+      "concept_tag": "VLAN",
+      "confidence": "high",
+      "evidence": "show interfaces Fa0/8 switchport shows 'Access Mode VLAN: 50 (Inactive)' and 'show vlan brief' lists no VLAN 50 entry.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 33,
+      "longest_span": "show interfaces fa0/8 switchport ",
+      "identifiers_checked": 2,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C03",
+      "concept_tag": "VLAN",
+      "confidence": "high",
+      "evidence": "Running-config for fa0/6 shows 'switchport access vlan 10'.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 25,
+      "longest_span": "switchport access vlan 10",
+      "identifiers_checked": 2,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C04",
+      "concept_tag": "VLAN",
+      "confidence": "high",
+      "evidence": "SW1 trunk shows 'Native vlan 1' while SW2 trunk shows 'Native vlan 99' and the log reports '%CDP-4-NATIVE_VLAN_MISMATCH' on Gi0/2.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 27,
+      "longest_span": "%cdp-4-native_vlan_mismatch",
+      "identifiers_checked": 6,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C05",
+      "concept_tag": "Gateway",
+      "confidence": "high",
+      "evidence": "PC4 ipconfig shows 'Default Gateway.: 192.168.30.100' while the topology note and router config state 'Gi0/0/1.30 is configured as 192.168.30.1/24' and the ping to 192.168.30.1 times out.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "passes": true,
+      "longest_span_chars": 32,
+      "longest_span": "default gateway.: 192.168.30.100",
+      "identifiers_checked": 5,
+      "resolved_by_rule": {
+        "context": [
+          "Gi0/0/1.30"
+        ],
+        "derived": [
+          "192.168.30.1/24"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C06",
+      "concept_tag": "Gateway",
+      "confidence": "high",
+      "evidence": "'ipconfig' shows 'Default Gateway.: 0.0.0.0', indicating no gateway is set on the host.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 25,
+      "longest_span": "default gateway.: 0.0.0.0",
+      "identifiers_checked": 1,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C07",
+      "concept_tag": "Gateway",
+      "confidence": "high",
+      "evidence": "show ip interface brief shows GigabitEthernet0/0/1.40 status 'administratively down' and protocol 'down'.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 25,
+      "longest_span": " gigabitethernet0/0/1.40 ",
+      "identifiers_checked": 1,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C08",
+      "concept_tag": "Gateway",
+      "confidence": "high",
+      "evidence": "SW1# show ip arp | include 192.168.20.1\nInternet  192.168.20.1   -   0050.0000.AAAA  ARPA  Vlan20\nInternet  192.168.20.1   -   0050.0000.BBBB  ARPA  Vlan20",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 141,
+      "longest_span": "sw1# show ip arp | include 192.168.20.1 internet 192.168.20.1 - 0050.0000.aaaa arpa vlan20 internet 192.168.20.1 - 0050.0000.bbbb arpa vlan20",
+      "identifiers_checked": 5,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C09",
+      "concept_tag": "DHCP",
+      "confidence": "high",
+      "evidence": "show ip dhcp pool SALES reports 'Leased addresses : 254' for network 192.168.10.0/24 (255 usable hosts) with only one excluded address, meaning all usable addresses are already assigned.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "passes": true,
+      "longest_span_chars": 24,
+      "longest_span": "show ip dhcp pool sales ",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "derived": [
+          "192.168.10.0/24"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C10",
+      "concept_tag": "DHCP",
+      "confidence": "high",
+      "evidence": "In the DHCP pool definition: 'default-router 192.168.30.254' while the router interface is documented as 192.168.30.1/24.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "passes": true,
+      "longest_span_chars": 29,
+      "longest_span": "default-router 192.168.30.254",
+      "identifiers_checked": 2,
+      "resolved_by_rule": {
+        "derived": [
+          "192.168.30.1/24"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C11",
+      "concept_tag": "DHCP",
+      "confidence": "medium",
+      "evidence": "The interface gi0/0/1.40 configuration shows only encapsulation and IP address; there is no 'ip helper-address' line present.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 22,
+      "longest_span": " interface gi0/0/1.40 ",
+      "identifiers_checked": 1,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C12",
+      "concept_tag": "DHCP",
+      "confidence": "high",
+      "evidence": "show run | section ip dhcp pool GUEST shows 'network 192.168.5.0 255.255.255.0' and 'default-router 192.168.50.1' while the topology note states 'R1 Gi0/0/1.50 is 192.168.50.1/24'.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "passes": true,
+      "longest_span_chars": 38,
+      "longest_span": "show run | section ip dhcp pool guest ",
+      "identifiers_checked": 6,
+      "resolved_by_rule": {
+        "context": [
+          "Gi0/0/1.50"
+        ],
+        "derived": [
+          "192.168.50.1/24"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C13",
+      "concept_tag": "DNS",
+      "confidence": "high",
+      "evidence": "PC8 ipconfig shows 'DNS Servers.....: 0.0.0.0' while ping to 192.168.30.20 succeeds.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "passes": true,
+      "longest_span_chars": 25,
+      "longest_span": "dns servers.....: 0.0.0.0",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "context": [
+          "192.168.30.20"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C14",
+      "concept_tag": "DNS",
+      "confidence": "low",
+      "evidence": "R1 can ping the DNS server (implied by 'Every PC behind R1 can ping the DNS server directly') yet 'ping server1.netsage.local' fails, indicating name resolution queries are not succeeding despite layer\u20113 connectivity.",
+      "quote_verdict": "PARAPHRASED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "passes": true,
+      "longest_span_chars": 7,
+      "longest_span": "server ",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "absent": [
+          "server1.netsage.local"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C15",
+      "concept_tag": "DNS",
+      "confidence": "high",
+      "evidence": "The 'show host-records netsage.local' output lists only server1 and switch1 A records; there is no entry for printer1.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "passes": true,
+      "longest_span_chars": 31,
+      "longest_span": "show host-records netsage.local",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "absent": [
+          "printer1"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C16",
+      "concept_tag": "DNS",
+      "confidence": "high",
+      "evidence": "PC9 ipconfig shows 'DNS Servers.....: 8.8.8.8' and no entry for the internal DNS server 192.168.30.5.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "passes": true,
+      "longest_span_chars": 25,
+      "longest_span": "dns servers.....: 8.8.8.8",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "absent": [
+          "192.168.30.5"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C17",
+      "concept_tag": "Routing",
+      "confidence": "medium",
+      "evidence": "'show ip route' on R1 lists the directly\u2011connected 192.168.10.0/24 and 10.0.0.0/30 networks, and explicitly states '192.168.60.0/24 is not in the routing table'.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 43,
+      "longest_span": "192.168.60.0/24 is not in the routing table",
+      "identifiers_checked": 4,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C18",
+      "concept_tag": "Routing",
+      "confidence": "high",
+      "evidence": "R1 shows Serial0/1/0 10.0.0.1 and R2 shows Serial0/1/0 10.0.0.5, which are not within the same 10.0.0.0/30 network (hosts would be .1 and .2).",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "passes": true,
+      "longest_span_chars": 22,
+      "longest_span": " serial0/1/0 10.0.0.1 ",
+      "identifiers_checked": 8,
+      "resolved_by_rule": {
+        "absent": [
+          "10.0.0.0/30"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C19",
+      "concept_tag": "Routing",
+      "confidence": "high",
+      "evidence": "R1 run config: 'network 10.0.0.0 0.0.0.3 area 0' ; R2 run config: 'network 10.0.0.0 0.0.0.3 area 1' and 'show ip ospf neighbor' on R1 shows no neighbors.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 31,
+      "longest_span": "network 10.0.0.0 0.0.0.3 area 0",
+      "identifiers_checked": 6,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C20",
+      "concept_tag": "Routing",
+      "confidence": "medium",
+      "evidence": "Static default route exists: 'S*   0.0.0.0/0 [1/0] via 10.0.0.10', and the serial interface is up, yet traceroute stops at R1 with no further hops.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 32,
+      "longest_span": "s* 0.0.0.0/0 [1/0] via 10.0.0.10",
+      "identifiers_checked": 4,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C21",
+      "concept_tag": "ACL",
+      "confidence": "high",
+      "evidence": "ACL\u202f101 shows '10 permit tcp any host 192.168.30.20 eq 22' and '20 deny ip any any (124 matches)'; no permit entries for ports\u202f80/443 or ICMP.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "passes": true,
+      "longest_span_chars": 42,
+      "longest_span": "10 permit tcp any host 192.168.30.20 eq 22",
+      "identifiers_checked": 7,
+      "resolved_by_rule": {
+        "derived": [
+          "80/443"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C22",
+      "concept_tag": "ACL",
+      "confidence": "medium",
+      "evidence": "Interface gi0/0/1.30 shows 'ip access-group 102 out' and ACL 102 contains '10 permit tcp any host 192.168.30.20 eq 80' followed by '20 deny ip any any', which matches all other traffic.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 42,
+      "longest_span": "10 permit tcp any host 192.168.30.20 eq 80",
+      "identifiers_checked": 6,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C23",
+      "concept_tag": "ACL",
+      "confidence": "high",
+      "evidence": "Line 10: 'deny ip 192.168.10.0 0.0.0.255 host 192.168.30.20' appears before line 20, which permits only host 192.168.10.50 TCP/443.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "passes": true,
+      "longest_span_chars": 49,
+      "longest_span": "deny ip 192.168.10.0 0.0.0.255 host 192.168.30.20",
+      "identifiers_checked": 7,
+      "resolved_by_rule": {
+        "derived": [
+          "TCP/443"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C24",
+      "concept_tag": "ACL",
+      "confidence": "high",
+      "evidence": "Line 10: 'deny ip 192.168.10.0 0.0.1.255 host 192.168.30.30' \u2013 the wildcard 0.0.1.255 includes the .11.0 network.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "passes": true,
+      "longest_span_chars": 49,
+      "longest_span": "deny ip 192.168.10.0 0.0.1.255 host 192.168.30.30",
+      "identifiers_checked": 5,
+      "resolved_by_rule": {
+        "context": [
+          "11.0"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C25",
+      "concept_tag": "NAT",
+      "confidence": "medium",
+      "evidence": "The NAT pool and overload rule are present ('ip nat pool INSIDE-POOL \u2026' and 'ip nat inside source list 1 pool INSIDE-POOL overload'), yet 'show ip nat translations' is empty, indicating no traffic is being NATed.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 53,
+      "longest_span": "ip nat inside source list 1 pool inside-pool overload",
+      "identifiers_checked": 1,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C26",
+      "concept_tag": "NAT",
+      "confidence": "medium",
+      "evidence": "show access-lists 1 displays only '10 permit 192.168.10.0 0.0.0.255' and no entry for 192.168.20.0/24.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "HALLUCINATED",
+      "passes": false,
+      "longest_span_chars": 32,
+      "longest_span": "10 permit 192.168.10.0 0.0.0.255",
+      "identifiers_checked": 5,
+      "resolved_by_rule": {},
+      "hallucinated": [
+        "192.168.20.0/24"
+      ]
+    },
+    {
+      "case_id": "C27",
+      "concept_tag": "NAT",
+      "confidence": "high",
+      "evidence": "show run | include ip nat inside source static \u2192 'ip nat inside source static 192.168.30.200 203.0.113.5'",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 54,
+      "longest_span": "ip nat inside source static 192.168.30.200 203.0.113.5",
+      "identifiers_checked": 2,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C28",
+      "concept_tag": "NAT",
+      "confidence": "high",
+      "evidence": "show ip nat statistics reports 'total addresses 10, allocated 10 (100%)' and 'misses 37', indicating the pool is exhausted and translation attempts are missing.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 39,
+      "longest_span": "total addresses 10, allocated 10 (100%)",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C29",
+      "concept_tag": "Wireless",
+      "confidence": "medium",
+      "evidence": "The interface configuration for gi0/0/1.90 shows '(no ip access-group configured)', meaning the intended isolation ACL is absent.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 31,
+      "longest_span": "(no ip access-group configured)",
+      "identifiers_checked": 1,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C30",
+      "concept_tag": "Wireless",
+      "confidence": "high",
+      "evidence": "AP config shows 'security wpa2 psk set-key ascii 0 CorpWifi2023' while the client is using passphrase 'CorpWiFi2023' (difference in the letter 'f' vs 'F').",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 46,
+      "longest_span": "security wpa2 psk set-key ascii 0 corpwifi2023",
+      "identifiers_checked": 4,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    },
+    {
+      "case_id": "C31",
+      "concept_tag": "Wireless",
+      "confidence": "high",
+      "evidence": "WLAN summary shows 'NetSage-Staff' SSID (WLAN ID 1) is assigned to 'VLAN90' instead of VLAN20.",
+      "quote_verdict": "PARAPHRASED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "passes": true,
+      "longest_span_chars": 13,
+      "longest_span": "wlan summary ",
+      "identifiers_checked": 3,
+      "resolved_by_rule": {
+        "absent": [
+          "VLAN20"
+        ]
+      },
+      "hallucinated": []
+    },
+    {
+      "case_id": "C32",
+      "concept_tag": "Wireless",
+      "confidence": "high",
+      "evidence": "AP1 and AP2 both report 'Channel: 6 (2437\u202fMHz)' and the note states 'Signal-to-noise ratio degraded in overlapping coverage zone'.",
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "passes": true,
+      "longest_span_chars": 59,
+      "longest_span": "signal-to-noise ratio degraded in overlapping coverage zone",
+      "identifiers_checked": 4,
+      "resolved_by_rule": {},
+      "hallucinated": []
+    }
+  ]
+}

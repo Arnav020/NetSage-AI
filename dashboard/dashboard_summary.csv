@@ -1,0 +1,68 @@
+metric,key,value
+total_cases,,32
+total_reviewed,,32
+ai_human_agreement_rate,,84.38%
+cases_by_concept_tag,VLAN,4
+cases_by_concept_tag,Gateway,4
+cases_by_concept_tag,DHCP,4
+cases_by_concept_tag,DNS,4
+cases_by_concept_tag,Routing,4
+cases_by_concept_tag,ACL,4
+cases_by_concept_tag,NAT,4
+cases_by_concept_tag,Wireless,4
+cases_by_severity,High,9
+cases_by_severity,Medium,17
+cases_by_severity,Low,6
+cases_by_osi_layer,Layer 1/2,1
+cases_by_osi_layer,Layer 2,5
+cases_by_osi_layer,Layer 2/3,1
+cases_by_osi_layer,Layer 3,15
+cases_by_osi_layer,Layer 3/4,4
+cases_by_osi_layer,Layer 7,6
+review_decision_counts,Accepted,27
+review_decision_counts,Edited,4
+review_decision_counts,Rejected,1
+ai_confidence_counts,high,24
+ai_confidence_counts,medium,7
+ai_confidence_counts,low,1
+decision_by_concept,VLAN/Accepted,3
+decision_by_concept,VLAN/Edited,1
+decision_by_concept,VLAN/Rejected,0
+decision_by_concept,Gateway/Accepted,4
+decision_by_concept,Gateway/Edited,0
+decision_by_concept,Gateway/Rejected,0
+decision_by_concept,DHCP/Accepted,4
+decision_by_concept,DHCP/Edited,0
+decision_by_concept,DHCP/Rejected,0
+decision_by_concept,DNS/Accepted,3
+decision_by_concept,DNS/Edited,1
+decision_by_concept,DNS/Rejected,0
+decision_by_concept,Routing/Accepted,3
+decision_by_concept,Routing/Edited,1
+decision_by_concept,Routing/Rejected,0
+decision_by_concept,ACL/Accepted,4
+decision_by_concept,ACL/Edited,0
+decision_by_concept,ACL/Rejected,0
+decision_by_concept,NAT/Accepted,2
+decision_by_concept,NAT/Edited,1
+decision_by_concept,NAT/Rejected,1
+decision_by_concept,Wireless/Accepted,4
+decision_by_concept,Wireless/Edited,0
+decision_by_concept,Wireless/Rejected,0
+concept_tag_accuracy,,87.50%
+osi_layer_accuracy,,71.88%
+root_cause_score,,90.62%
+calibration_accepted_rate_by_confidence,high (n=24),91.67%
+calibration_accepted_rate_by_confidence,medium (n=7),71.43%
+calibration_accepted_rate_by_confidence,low (n=1),0.00%
+answer_key_overlap_mean,,47.56%
+answer_key_flagged_cases,,C14; C20; C21; C28; C29
+answer_key_flag_precision,,60.00%
+answer_key_flag_recall,,60.00%
+evidence_verbatim_quote_rate,,93.75%
+evidence_no_hallucinated_identifier_rate,,96.88%
+evidence_identifier_verdict,LITERAL,18
+evidence_identifier_verdict,FROM_CONTEXT,4
+evidence_identifier_verdict,DERIVED,4
+evidence_identifier_verdict,ASSERTED_ABSENT,5
+evidence_identifier_verdict,HALLUCINATED,1

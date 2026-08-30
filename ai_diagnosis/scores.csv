@@ -1,0 +1,33 @@
+case_id,concept_expected,concept_ai,concept_correct,osi_expected,osi_ai,osi_correct,severity,confidence,human_decision,root_cause_credit,answer_key_overlap,answer_key_missed_terms,evidence_quoted,evidence_passes,identifier_verdict
+C01,VLAN,VLAN,True,Layer 2,Layer 2,True,High,high,Edited,0.5,0.5,10; 30; across; allowed; gi0/1; reaches; switchport,True,True,LITERAL
+C02,VLAN,VLAN,True,Layer 2,Layer 2,True,Medium,high,Accepted,1.0,0.4286,1; 10; 30; database; defined; fa0/8; forward; switch,True,True,LITERAL
+C03,VLAN,VLAN,True,Layer 2,Layer 2,True,Medium,high,Accepted,1.0,0.6,40; assigns; changed; pc3,True,True,LITERAL
+C04,VLAN,VLAN,True,Layer 2,Layer 2,True,Low,high,Accepted,1.0,0.7857,causes; misdelivered; vlans,True,True,LITERAL
+C05,Gateway,Gateway,True,Layer 3,Layer 3,True,High,high,Accepted,1.0,0.6,field; match; misconfigured; subinterface,True,True,FROM_CONTEXT
+C06,Gateway,Gateway,True,Layer 3,Layer 3,True,Medium,high,Accepted,1.0,0.8333,route,True,True,LITERAL
+C07,Gateway,VLAN,False,Layer 3,Layer 2,False,High,high,Accepted,1.0,0.4545,entire; gi0/0/1.40; offline; router; subinterface; taking,True,True,LITERAL
+C08,Gateway,VLAN,False,Layer 3,Layer 2,False,Medium,high,Accepted,1.0,0.6,misconfigured; rogue; router; second,True,True,LITERAL
+C09,DHCP,DHCP,True,Layer 7,Layer 3,False,Medium,high,Accepted,1.0,0.6154,active; leases; obtain; possible; usable,True,True,DERIVED
+C10,DHCP,DHCP,True,Layer 7,Layer 3,False,Medium,high,Accepted,1.0,0.5833,192.168.30.1; default-router; interface; match; option,True,True,DERIVED
+C11,DHCP,DHCP,True,Layer 3,Layer 3,True,High,medium,Accepted,1.0,0.5455,192.168.99.10; broadcast; gi0/0/1.40; relayed; remote,True,True,LITERAL
+C12,DHCP,DHCP,True,Layer 3,Layer 3,True,Medium,high,Accepted,1.0,0.5,192.168.50.0/24; leased; match; segment; statement; unusable,True,True,FROM_CONTEXT
+C13,DNS,DNS,True,Layer 7,Layer 7,True,Low,high,Accepted,1.0,0.375,connectivity; hostnames; pc8; though; works,True,True,FROM_CONTEXT
+C14,DNS,DNS,True,Layer 7,Layer 3/4,False,Medium,low,Edited,0.5,0.1,192.168.30.5; 192.168.30.50; lookups; means; name-server; nowhere; sent; typo/wrong; useful,False,True,ASSERTED_ABSENT
+C15,DNS,DNS,True,Layer 7,Layer 7,True,Low,high,Accepted,1.0,0.3636,causes; entry; exists; failure; missing; resolution; specifically,True,True,ASSERTED_ABSENT
+C16,DNS,DNS,True,Layer 7,Layer 7,True,Medium,high,Accepted,1.0,0.6,192.168.30.5; needs; pc9; record,True,True,ASSERTED_ABSENT
+C17,Routing,Routing,True,Layer 3,Layer 3,True,High,medium,Accepted,1.0,0.5,destined; protocol; routing; static; vlan,True,True,LITERAL
+C18,Routing,Routing,True,Layer 3,Layer 3,True,Medium,high,Accepted,1.0,0.3571,10.0.0.1; 10.0.0.5; different; masks/addressing; physically; r1; r2; reach; subnets,True,True,ASSERTED_ABSENT
+C19,Routing,Routing,True,Layer 3,Layer 3,True,Medium,high,Accepted,1.0,0.6,advertises; exchanged; forms; link; mismatch; shared,True,True,LITERAL
+C20,Routing,NAT,False,Layer 3,Layer 3/4,False,High,medium,Edited,0.5,0.1538,10.0.0.0/30; 10.0.0.10; 10.0.0.2; 30; black; connected; hole; next-hop; r1; resolves; valid,True,True,LITERAL
+C21,ACL,ACL,True,Layer 3/4,Layer 3/4,True,High,high,Accepted,1.0,0.2273,101; 124; 3/4; confirmed; deny-all; else; everything; expected; implicitly; including; inter-vlan; issue; layer; line; matches; routing/acl; tcp/22,True,True,DERIVED
+C22,ACL,ACL,True,Layer 3/4,Layer 3/4,True,Medium,medium,Accepted,1.0,0.3571,applied; entering; filters; gi0/0/1.30; including; intended; leaving; rather; toward,True,True,LITERAL
+C23,ACL,ACL,True,Layer 3/4,Layer 3/4,True,Medium,high,Accepted,1.0,0.35,20; broad; denied; deny; evaluated; ever; first; need; processing; reached; reordered; statement; stops,True,True,DERIVED
+C24,ACL,ACL,True,Layer 3/4,Layer 3/4,True,Low,high,Accepted,1.0,0.4286,0.0.0.255; 23-sized; block; covers; denying; line; unintentionally; wildcard,True,True,FROM_CONTEXT
+C25,NAT,NAT,True,Layer 3,Layer 3,True,High,medium,Accepted,1.0,0.5,applied; marked; occur; translations,True,True,LITERAL
+C26,NAT,NAT,True,Layer 3,Layer 3,True,Medium,medium,Rejected,0.0,0.4167,192.168.20.0/24; access-list; list; missing; permits; subnet; translated,True,False,HALLUCINATED
+C27,NAT,NAT,True,Layer 3,Layer 3,True,Medium,high,Accepted,1.0,0.9,local,True,True,LITERAL
+C28,NAT,NAT,True,Layer 3,Layer 3/4,False,Low,high,Edited,0.5,0.25,100; 37; exhausted; fail; misses; non-overload; once; one-to-one; public; requests; translation; used,True,True,LITERAL
+C29,Wireless,ACL,False,Layer 3,Layer 3/4,False,High,medium,Accepted,1.0,0.2222,failure; fully; gi0/0/1.90; inspect; internal; isolation; issue; mapping; restriction; routed; router; rules; security; server,True,True,LITERAL
+C30,Wireless,Wireless,True,Layer 2,Layer 2,True,Medium,high,Accepted,1.0,0.4,case; case-sensitive; differs; mismatch; passphrases; wpa2-psk,True,True,LITERAL
+C31,Wireless,Wireless,True,Layer 2/3,Layer 2,False,Medium,high,Accepted,1.0,0.5714,dropped; interface; netsage-staff; profile; vlan20; wrong,False,True,ASSERTED_ABSENT
+C32,Wireless,Wireless,True,Layer 1/2,Layer 1/2,True,Low,high,Accepted,1.0,0.5,ap1; ap2; co-channel; contention; issue; performance; security,True,True,LITERAL

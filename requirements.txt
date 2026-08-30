@@ -1,0 +1,12 @@
+# NetSage AI has no third-party dependencies.
+#
+# The whole pipeline -- cases, rule checker, AI diagnosis, review log, scoring,
+# dashboard -- runs on the Python 3 standard library alone. Live AI diagnosis
+# goes through ai_diagnosis/llm_client.py, a small OpenAI-compatible HTTP client
+# built on urllib, so no SDK install is needed for any provider.
+#
+# Configure the provider with three environment variables (see README.md):
+#   LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
+#
+# Verify the configuration before a full run:
+#   python3 ai_diagnosis/diagnose.py --check

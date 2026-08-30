@@ -1,0 +1,532 @@
+[
+  {
+    "case_id": "C01",
+    "root_cause": "VLAN 20 is not permitted on the trunk between SW1 and SW2, so traffic for that VLAN is dropped at Layer 2.",
+    "confidence": "high",
+    "evidence": "SW1 trunk shows 'Vlans allowed on trunk ... 1,10,30' while SW2 trunk shows '1,10,20,30'. VLAN 20 is missing on SW1.",
+    "osi_layer": "Layer 2",
+    "next_command": "show vlan brief",
+    "fix_steps": [
+      "On SW1 enter interface Gi0/1 and add VLAN 20 to the allowed list:",
+      "  configure terminal",
+      "  interface GigabitEthernet0/1",
+      "  switchport trunk allowed vlan add 20",
+      "  exit",
+      "Verify the trunk now carries VLAN 20 with 'show interfaces trunk' on both switches.",
+      "Retest connectivity from PC1 to Server1."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C02",
+    "root_cause": "The access port is assigned to VLAN 50, but VLAN 50 does not exist or is inactive, so the port stays in an unusable state and never comes up.",
+    "confidence": "high",
+    "evidence": "show interfaces Fa0/8 switchport shows 'Access Mode VLAN: 50 (Inactive)' and 'show vlan brief' lists no VLAN 50 entry.",
+    "osi_layer": "Layer 2",
+    "next_command": "show vlan id 50",
+    "fix_steps": [
+      "Create and activate VLAN 50: configure terminal, vlan 50, name <optional>, exit.",
+      "Verify VLAN 50 is active: show vlan brief.",
+      "Ensure the port is still set as access: interface Fa0/8, switchport mode access, switchport access vlan 50.",
+      "Confirm the port state changes to 'connected' and PC2 obtains link-layer connectivity."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C03",
+    "root_cause": "The access port fa0/6 is still configured for VLAN 10, so the PC continues to receive a Sales VLAN address and policies.",
+    "confidence": "high",
+    "evidence": "Running-config for fa0/6 shows 'switchport access vlan 10'.",
+    "osi_layer": "Layer 2",
+    "next_command": "show vlan brief | include 10|40",
+    "fix_steps": [
+      "Enter interface configuration mode for fa0/6: interface FastEthernet0/6",
+      "Change the access VLAN: switchport access vlan 40",
+      "Verify the change: show running-config interface fa0/6",
+      "Optionally, clear the port to force a new DHCP lease: shutdown ; no shutdown",
+      "Confirm the PC now receives an address in the Finance subnet."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C04",
+    "root_cause": "Native VLAN mismatch on the trunk between SW1 and SW2; SW1 uses VLAN\u202f1 as native while SW2 uses VLAN\u202f99, causing untagged frames to be placed in the wrong VLAN and resulting in intermittent connectivity.",
+    "confidence": "high",
+    "evidence": "SW1 trunk shows 'Native vlan 1' while SW2 trunk shows 'Native vlan 99' and the log reports '%CDP-4-NATIVE_VLAN_MISMATCH' on Gi0/2.",
+    "osi_layer": "Layer 2",
+    "next_command": "show running-config interface gi0/2",
+    "fix_steps": [
+      "On SW2, change the native VLAN to match SW1: interface gi0/2, switchport trunk native vlan 1.",
+      "Verify the change: exit config mode and run 'show interfaces gi0/2 trunk' on both switches to confirm both native VLANs are 1.",
+      "Optionally, clear CDP counters: 'clear cdp counters' and monitor for further mismatch warnings.",
+      "Test connectivity for devices on VLAN\u202f10 and VLAN\u202f20 to ensure stability."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C05",
+    "root_cause": "PC4 is using an incorrect default gateway (192.168.30.100) that does not exist on the router; the router's VLAN 30 interface is actually 192.168.30.1, so the host cannot reach any off\u2011subnet destination.",
+    "confidence": "high",
+    "evidence": "PC4 ipconfig shows 'Default Gateway.: 192.168.30.100' while the topology note and router config state 'Gi0/0/1.30 is configured as 192.168.30.1/24' and the ping to 192.168.30.1 times out.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip interface gi0/0/1.30 | include Internet address",
+    "fix_steps": [
+      "On PC4, change the default gateway to 192.168.30.1 (or to the correct router IP if different).",
+      "Verify the change with 'ipconfig /renew' or by manually setting the gateway.",
+      "Ping the router again (ping 192.168.30.1) to confirm connectivity.",
+      "After successful ping, test external reachability (e.g., ping 8.8.8.8)."
+    ],
+    "concept_tag": "Gateway"
+  },
+  {
+    "case_id": "C06",
+    "root_cause": "PC5 has no default gateway configured, so it cannot forward traffic to any off\u2011subnet address and generates 'Destination host unreachable' locally.",
+    "confidence": "high",
+    "evidence": "'ipconfig' shows 'Default Gateway.: 0.0.0.0', indicating no gateway is set on the host.",
+    "osi_layer": "Layer 3",
+    "next_command": "ping 192.168.10.1",
+    "fix_steps": [
+      "On PC5, configure the correct default gateway (e.g., netsh interface ip set address \"Ethernet\" static 192.168.10.55 255.255.255.0 192.168.10.1).",
+      "Verify the router interface for VLAN 10 is up and has IP 192.168.10.1.",
+      "After setting the gateway, ping the router (192.168.10.1) to confirm Layer\u20112/3 connectivity.",
+      "Then ping an external address (e.g., 8.8.8.8) to confirm routing works."
+    ],
+    "concept_tag": "Gateway"
+  },
+  {
+    "case_id": "C07",
+    "root_cause": "The VLAN 40 gateway interface is administratively shut down, so hosts cannot reach their default gateway.",
+    "confidence": "high",
+    "evidence": "show ip interface brief shows GigabitEthernet0/0/1.40 status 'administratively down' and protocol 'down'.",
+    "osi_layer": "Layer 2",
+    "next_command": "show running-config interface GigabitEthernet0/0/1.40",
+    "fix_steps": [
+      "Enter interface configuration mode: interface GigabitEthernet0/0/1.40",
+      "Remove the shutdown command: no shutdown",
+      "Verify the interface comes up: show ip interface brief",
+      "Confirm hosts regain connectivity to the gateway and beyond."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C08",
+    "root_cause": "Duplicate IP/MAC conflict on VLAN 20 \u2013 two different MAC addresses (0050.0000.AAAA and 0050.0000.BBBB) are associated with the gateway IP 192.168.20.1, causing ARP flapping and intermittent reachability.",
+    "confidence": "high",
+    "evidence": "SW1# show ip arp | include 192.168.20.1\nInternet  192.168.20.1   -   0050.0000.AAAA  ARPA  Vlan20\nInternet  192.168.20.1   -   0050.0000.BBBB  ARPA  Vlan20",
+    "osi_layer": "Layer 2",
+    "next_command": "show mac address-table vlan 20",
+    "fix_steps": [
+      "Identify which device is using MAC 0050.0000.BBBB (or AAAA) on VLAN20 \u2013 e.g., check the switch's MAC address table for the port.",
+      "Correct the offending device: change its IP address if it is a rogue host, or remove the duplicate gateway configuration.",
+      "Clear the ARP cache on R1 and the switch (clear ip arp *).",
+      "Verify with 'show ip arp' that only one entry for 192.168.20.1 remains, then retest ping stability."
+    ],
+    "concept_tag": "VLAN"
+  },
+  {
+    "case_id": "C09",
+    "root_cause": "The DHCP pool for VLAN\u202f10 is exhausted \u2013 it shows 254 leased addresses out of a /24, leaving no free addresses for new clients.",
+    "confidence": "high",
+    "evidence": "show ip dhcp pool SALES reports 'Leased addresses : 254' for network 192.168.10.0/24 (255 usable hosts) with only one excluded address, meaning all usable addresses are already assigned.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip dhcp binding | include 192.168.10.",
+    "fix_steps": [
+      "Verify the binding list with 'show ip dhcp binding' to confirm all addresses are in use.",
+      "Either increase the pool size (e.g., create a larger subnet) or reduce the number of excluded/used addresses.",
+      "If appropriate, remove the exclusion: configure terminal > ip dhcp excluded-address 192.168.10.1 (or adjust range).",
+      "Optionally, shorten lease time to free addresses faster: ip dhcp pool SALES > lease 0 12 (12\u202fhours).",
+      "After changes, release/renew DHCP on a new PC (ipconfig /release && ipconfig /renew) and confirm it receives a 192.168.10.x address."
+    ],
+    "concept_tag": "DHCP"
+  },
+  {
+    "case_id": "C10",
+    "root_cause": "The DHCP pool for VLAN\u202f30 is configured with an incorrect default\u2011router address (192.168.30.254) that does not exist on the router, so clients receive an unreachable gateway.",
+    "confidence": "high",
+    "evidence": "In the DHCP pool definition: 'default-router 192.168.30.254' while the router interface is documented as 192.168.30.1/24.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip dhcp binding vlan 30",
+    "fix_steps": [
+      "Enter global configuration mode: configure terminal",
+      "Edit the DHCP pool: ip dhcp pool SERVERS",
+      "Correct the gateway: no default-router 192.168.30.254",
+      "Set the proper gateway: default-router 192.168.30.1",
+      "Exit configuration and save: end, write memory",
+      "Verify new leases: show ip dhcp binding and confirm clients receive 192.168.30.1 as default gateway."
+    ],
+    "concept_tag": "DHCP"
+  },
+  {
+    "case_id": "C11",
+    "root_cause": "DHCP requests from VLAN\u202f40 never reach the DHCP server because the router interface for that VLAN lacks a DHCP relay (ip helper-address) configuration.",
+    "confidence": "medium",
+    "evidence": "The interface gi0/0/1.40 configuration shows only encapsulation and IP address; there is no 'ip helper-address' line present.",
+    "osi_layer": "Layer 3",
+    "next_command": "show run | include helper-address",
+    "fix_steps": [
+      "Enter interface configuration for the VLAN\u202f40 subinterface:",
+      "  interface GigabitEthernet0/0/1.40",
+      "  ip helper-address 192.168.99.10",
+      "Exit and save the configuration:",
+      "  end",
+      "  write memory",
+      "Verify that DHCP requests are now being forwarded:",
+      "  debug ip dhcp server events",
+      "  (or) capture DHCP packets on the interface."
+    ],
+    "concept_tag": "DHCP"
+  },
+  {
+    "case_id": "C12",
+    "root_cause": "The DHCP pool GUEST is configured with the wrong network (192.168.5.0/24) while the VLAN 50 interface is 192.168.50.1/24, so clients receive addresses that are not on the router's subnet and cannot reach their gateway.",
+    "confidence": "high",
+    "evidence": "show run | section ip dhcp pool GUEST shows 'network 192.168.5.0 255.255.255.0' and 'default-router 192.168.50.1' while the topology note states 'R1 Gi0/0/1.50 is 192.168.50.1/24'.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip dhcp binding",
+    "fix_steps": [
+      "Enter configuration mode: configure terminal",
+      "Modify the DHCP pool to match VLAN 50 subnet:",
+      "  ip dhcp pool GUEST",
+      "    network 192.168.50.0 255.255.255.0",
+      "    default-router 192.168.50.1",
+      "  exit",
+      "Optionally, verify no other pools overlap: show run | include ip dhcp pool",
+      "Confirm clients receive correct addresses: show ip dhcp binding and then renew a client lease."
+    ],
+    "concept_tag": "DHCP"
+  },
+  {
+    "case_id": "C13",
+    "root_cause": "The PC has no DNS server configured (DNS Servers: 0.0.0.0), so it cannot resolve server1.netsage.local despite being able to reach the host by IP.",
+    "confidence": "high",
+    "evidence": "PC8 ipconfig shows 'DNS Servers.....: 0.0.0.0' while ping to 192.168.30.20 succeeds.",
+    "osi_layer": "Layer 7",
+    "next_command": "ipconfig /all (to verify after change) or ping 192.168.30.5 to confirm DNS reachability",
+    "fix_steps": [
+      "Configure the DNS server address on PC8 (e.g., via DHCP or manually):",
+      "  - If using DHCP, ensure the DHCP pool includes 'dns-server 192.168.30.5'.",
+      "  - If static, run: netsh interface ip set dns name=\"Ethernet\" static 192.168.30.5",
+      "Verify DNS resolution: nslookup server1.netsage.local",
+      "Once name resolves, ping server1.netsage.local to confirm connectivity."
+    ],
+    "concept_tag": "DNS"
+  },
+  {
+    "case_id": "C14",
+    "root_cause": "The router can reach the DNS server at layer\u20113 (ping works) but DNS queries are not getting a response, most likely because UDP/TCP port\u202f53 traffic is being blocked (e.g., by an ACL on the interface toward the DNS server) or the DNS server is not listening on the address the router is using.",
+    "confidence": "low",
+    "evidence": "R1 can ping the DNS server (implied by 'Every PC behind R1 can ping the DNS server directly') yet 'ping server1.netsage.local' fails, indicating name resolution queries are not succeeding despite layer\u20113 connectivity.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "debug ip dns query",
+    "fix_steps": [
+      "Run 'debug ip dns query' on R1 and generate a DNS lookup (e.g., 'ping server1.netsage.local') to see if a DNS request is sent and whether a reply is received.",
+      "If no reply is seen, check for ACLs on the interface toward 192.168.30.50 with 'show run interface <iface>' and remove or adjust any that deny UDP/TCP port\u202f53.",
+      "Verify the DNS server is listening on UDP/TCP 53 (e.g., from a PC: 'nslookup server1.netsage.local 192.168.30.50').",
+      "Once traffic is allowed, disable the debug with 'undebug all' and confirm name resolution works from R1 and client PCs."
+    ],
+    "concept_tag": "DNS"
+  },
+  {
+    "case_id": "C15",
+    "root_cause": "The DNS zone does not contain an A record for printer1.netsage.local, so the name cannot be resolved even though the device is reachable by IP.",
+    "confidence": "high",
+    "evidence": "The 'show host-records netsage.local' output lists only server1 and switch1 A records; there is no entry for printer1.",
+    "osi_layer": "Layer 7",
+    "next_command": "show host-records printer1.netsage.local",
+    "fix_steps": [
+      "Enter DNS configuration mode on DNS1.",
+      "Create the missing record: ip host printer1.netsage.local 192.168.30.30 (replace with the correct IP).",
+      "Save the configuration.",
+      "Verify with 'show host-records printer1.netsage.local' that the record now exists.",
+      "From a client, run 'nslookup printer1.netsage.local' and confirm resolution."
+    ],
+    "concept_tag": "DNS"
+  },
+  {
+    "case_id": "C16",
+    "root_cause": "The client is configured to use only the public DNS server (8.8.8.8), which has no knowledge of the internal zone netsage.local, so internal names cannot be resolved.",
+    "confidence": "high",
+    "evidence": "PC9 ipconfig shows 'DNS Servers.....: 8.8.8.8' and no entry for the internal DNS server 192.168.30.5.",
+    "osi_layer": "Layer 7",
+    "next_command": "ping 192.168.30.5",
+    "fix_steps": [
+      "Verify the internal DNS server is reachable: ping 192.168.30.5 from PC9.",
+      "Add the internal DNS server to the client configuration (e.g., via DHCP option 6 or manually):",
+      "  - If using DHCP, edit the DHCP pool on R1: 'ip dhcp pool VLAN10', then 'dns-server 192.168.30.5 8.8.8.8'.",
+      "  - If static, run on PC9: 'netsh interface ip set dns \"Local Area Connection\" static 192.168.30.5 primary' and optionally add 8.8.8.8 as secondary.",
+      "Renew the client lease or restart the network adapter.",
+      "Test resolution of an internal name: 'nslookup server1.netsage.local'."
+    ],
+    "concept_tag": "DNS"
+  },
+  {
+    "case_id": "C17",
+    "root_cause": "R1 has no route to the 192.168.60.0/24 network, so traffic from PC10 is dropped at R1.",
+    "confidence": "medium",
+    "evidence": "'show ip route' on R1 lists the directly\u2011connected 192.168.10.0/24 and 10.0.0.0/30 networks, and explicitly states '192.168.60.0/24 is not in the routing table'.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip route 192.168.60.0",
+    "fix_steps": [
+      "On R1, add a route to VLAN 60 via the R2 link, e.g.:",
+      "  interface Serial0/1/0",
+      "  ip address 10.0.0.1 255.255.255.252",
+      "  exit",
+      "  ip route 192.168.60.0 255.255.255.0 10.0.0.2",
+      "Verify the route appears with 'show ip route'.",
+      "From PC10, ping 192.168.60.x again; traceroute should now reach R2 and the server."
+    ],
+    "concept_tag": "Routing"
+  },
+  {
+    "case_id": "C18",
+    "root_cause": "The two serial interfaces are configured with IP addresses that are not in the same /30 subnet, so they cannot communicate at Layer 3 despite the link being up.",
+    "confidence": "high",
+    "evidence": "R1 shows Serial0/1/0 10.0.0.1 and R2 shows Serial0/1/0 10.0.0.5, which are not within the same 10.0.0.0/30 network (hosts would be .1 and .2).",
+    "osi_layer": "Layer 3",
+    "next_command": "show run interface serial0/1/0",
+    "fix_steps": [
+      "Enter interface configuration on R1: interface serial0/1/0",
+      "Set a matching /30 address, e.g., ip address 10.0.0.1 255.255.255.252",
+      "Exit and repeat on R2: interface serial0/1/0",
+      "Set ip address 10.0.0.2 255.255.255.252 (or .6 if using a different /30)",
+      "Verify with 'show ip interface brief' that both interfaces have correct /30 masks.",
+      "Ping the neighbor IP to confirm connectivity."
+    ],
+    "concept_tag": "Routing"
+  },
+  {
+    "case_id": "C19",
+    "root_cause": "OSPF adjacency fails because R1 and R2 are configured in different OSPF areas (R1 area 0, R2 area 1), so they will never become neighbors and R1 will not learn R2's routes.",
+    "confidence": "high",
+    "evidence": "R1 run config: 'network 10.0.0.0 0.0.0.3 area 0' ; R2 run config: 'network 10.0.0.0 0.0.0.3 area 1' and 'show ip ospf neighbor' on R1 shows no neighbors.",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip ospf interface brief",
+    "fix_steps": [
+      "On R2, change the OSPF network statement to match R1's area: router ospf 1, network 10.0.0.0 0.0.0.3 area 0.",
+      "Or alternatively, change R1's network statement to area 1 if that is the intended design.",
+      "Verify OSPF adjacency with 'show ip ospf neighbor' on both routers.",
+      "Confirm routes appear with 'show ip route ospf' after adjacency is up."
+    ],
+    "concept_tag": "Routing"
+  },
+  {
+    "case_id": "C20",
+    "root_cause": "The default route is present, but traffic from internal VLANs likely never gets NATed before exiting the serial interface, so the ISP-simulated router drops the packets with no reply, causing the silent drop.",
+    "confidence": "medium",
+    "evidence": "Static default route exists: 'S*   0.0.0.0/0 [1/0] via 10.0.0.10', and the serial interface is up, yet traceroute stops at R1 with no further hops.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show run | include nat",
+    "fix_steps": [
+      "Configure NAT overload on the inside interface (e.g., GigabitEthernet0/0/1) and the outside interface (Serial0/1/0):",
+      "  interface GigabitEthernet0/0/1",
+      "    ip nat inside",
+      "  interface Serial0/1/0",
+      "    ip nat outside",
+      "  access-list 101 permit ip 192.168.10.0 0.0.0.255 any",
+      "  ip nat inside source list 101 interface Serial0/1/0 overload",
+      "Verify NAT translation with 'show ip nat translations' and re\u2011run traceroute."
+    ],
+    "concept_tag": "NAT"
+  },
+  {
+    "case_id": "C21",
+    "root_cause": "The inbound ACL on the VLAN\u202f10 subinterface only permits SSH (port\u202f22) to the server and then denies all other IP traffic, so HTTP/HTTPS and ICMP are being blocked.",
+    "confidence": "high",
+    "evidence": "ACL\u202f101 shows '10 permit tcp any host 192.168.30.20 eq 22' and '20 deny ip any any (124 matches)'; no permit entries for ports\u202f80/443 or ICMP.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip interface gi0/0/1.10 | include access list",
+    "fix_steps": [
+      "Enter the VLAN\u202f10 subinterface configuration:",
+      "  interface GigabitEthernet0/0/1.10",
+      "  ip access-group 101 in   (verify it is applied)",
+      "Add explicit permits for HTTP, HTTPS, and ICMP before the deny line:",
+      "  ip access-list extended 101",
+      "    5 permit tcp any host 192.168.30.20 eq 80",
+      "    6 permit tcp any host 192.168.30.20 eq 443",
+      "    7 permit icmp any host 192.168.30.20",
+      "    10 permit tcp any host 192.168.30.20 eq 22",
+      "    20 deny ip any any",
+      "Exit configuration and save:",
+      "  end",
+      "  write memory",
+      "Retest connectivity (ping, http, https) from the PC."
+    ],
+    "concept_tag": "ACL"
+  },
+  {
+    "case_id": "C22",
+    "root_cause": "The outbound ACL 102 on the VLAN 30 subinterface permits only new TCP connections to 192.168.30.20 port 80 and then denies everything else, so return traffic (e.g., TCP ACK/FIN or other protocols) from PC11 is being dropped, causing the one\u2011way communication.",
+    "confidence": "medium",
+    "evidence": "Interface gi0/0/1.30 shows 'ip access-group 102 out' and ACL 102 contains '10 permit tcp any host 192.168.30.20 eq 80' followed by '20 deny ip any any', which matches all other traffic.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip interface gi0/0/1.10 | include access list",
+    "fix_steps": [
+      "Remove the outbound ACL from the VLAN 30 interface: interface gi0/0/1.30, no ip access-group 102 out.",
+      "If filtering is required, apply the ACL inbound on the VLAN 10 interface (gi0/0/1.10) where traffic enters, or modify ACL 102 to permit established/related traffic (e.g., add '10 permit tcp any host 192.168.30.20 eq 80', '15 permit tcp any host 192.168.30.20 established', then '20 deny ip any any').",
+      "Verify the ACL counters increase appropriately with 'show access-lists 102'.",
+      "Retest the session from Server1 to PC11 to confirm bidirectional communication."
+    ],
+    "concept_tag": "ACL"
+  },
+  {
+    "case_id": "C23",
+    "root_cause": "The ACL denies the entire 192.168.10.0/24 subnet before the specific permit for 192.168.10.50, so traffic from .50 matches line 10 and is dropped.",
+    "confidence": "high",
+    "evidence": "Line 10: 'deny ip 192.168.10.0 0.0.0.255 host 192.168.30.20' appears before line 20, which permits only host 192.168.10.50 TCP/443.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip interface | include access-group",
+    "fix_steps": [
+      "Enter the interface where ACL 103 is applied (e.g., interface GigabitEthernet0/0/1).",
+      "Edit the ACL to place the specific permit above the broad deny:",
+      "  no access-list 103 line 10",
+      "  access-list 103 permit tcp host 192.168.10.50 host 192.168.30.20 eq 443",
+      "  access-list 103 deny ip 192.168.10.0 0.0.0.255 host 192.168.30.20",
+      "Or add a new line 5 before the deny:",
+      "  access-list 103 permit tcp host 192.168.10.50 host 192.168.30.20 eq 443",
+      "Verify with 'show access-lists 103' that the permit now precedes the deny, then test HTTPS from 192.168.10.50."
+    ],
+    "concept_tag": "ACL"
+  },
+  {
+    "case_id": "C24",
+    "root_cause": "The ACL mask is too broad \u2013 0.0.1.255 matches both 192.168.10.0/24 and 192.168.11.0/24, so traffic from the new subnet is also denied.",
+    "confidence": "high",
+    "evidence": "Line 10: 'deny ip 192.168.10.0 0.0.1.255 host 192.168.30.30' \u2013 the wildcard 0.0.1.255 includes the .11.0 network.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip interface | include access-group",
+    "fix_steps": [
+      "Enter interface where ACL 104 is applied (e.g., interface GigabitEthernet0/0/x).",
+      "Edit the deny statement to use a /24 mask: no 10, then 10 deny ip 192.168.10.0 0.0.0.255 host 192.168.30.30.",
+      "Optionally add a separate deny for 192.168.11.0/24 if needed, or rely on the existing permit any any.",
+      "Exit configuration mode and verify with 'show access-lists 104' that the match counters for the deny line no longer increase for .11 hosts.",
+      "Test connectivity from a 192.168.11.x host to 192.168.30.30."
+    ],
+    "concept_tag": "ACL"
+  },
+  {
+    "case_id": "C25",
+    "root_cause": "NAT is defined but the interfaces lack the required 'ip nat inside' / 'ip nat outside' statements, so no traffic is being translated and the ISP router never sees internal packets.",
+    "confidence": "medium",
+    "evidence": "The NAT pool and overload rule are present ('ip nat pool INSIDE-POOL \u2026' and 'ip nat inside source list 1 pool INSIDE-POOL overload'), yet 'show ip nat translations' is empty, indicating no traffic is being NATed.",
+    "osi_layer": "Layer 3",
+    "next_command": "show run interface | include nat",
+    "fix_steps": [
+      "Identify the internal interface (e.g., GigabitEthernet0/0) and the ISP\u2011facing interface (e.g., Serial0/1/0).",
+      "Enter interface configuration mode for the internal LAN and apply: ip nat inside",
+      "Enter interface configuration mode for the ISP link and apply: ip nat outside",
+      "Ensure access\u2011list 1 permits the internal subnet (e.g., access-list 1 permit 192.168.0.0 0.0.255.255).",
+      "Verify NAT is now working with 'show ip nat translations' after generating traffic.",
+      "Test internet reachability from an internal PC."
+    ],
+    "concept_tag": "NAT"
+  },
+  {
+    "case_id": "C26",
+    "root_cause": "NAT overload ACL 1 only includes the 192.168.10.0/24 network, so traffic from VLAN 20 is not matched for NAT and therefore cannot reach the internet.",
+    "confidence": "medium",
+    "evidence": "show access-lists 1 displays only '10 permit 192.168.10.0 0.0.0.255' and no entry for 192.168.20.0/24.",
+    "osi_layer": "Layer 3",
+    "next_command": "show run | include ip nat inside source",
+    "fix_steps": [
+      "Enter configuration mode on R1.",
+      "Add VLAN 20 to the NAT ACL: access-list 1 permit 192.168.20.0 0.0.0.255.",
+      "Verify the NAT statement still references ACL 1 (e.g., ip nat inside source list 1 interface <outside> overload).",
+      "Save the configuration and test internet connectivity from a VLAN 20 PC."
+    ],
+    "concept_tag": "NAT"
+  },
+  {
+    "case_id": "C27",
+    "root_cause": "The static NAT entry maps the wrong inside address (192.168.30.200) to the public IP, so external traffic is being translated to a non\u2011existent server.",
+    "confidence": "high",
+    "evidence": "show run | include ip nat inside source static \u2192 'ip nat inside source static 192.168.30.200 203.0.113.5'",
+    "osi_layer": "Layer 3",
+    "next_command": "show ip nat translations | include 203.0.113.5",
+    "fix_steps": [
+      "Enter configuration mode on R1.",
+      "Remove the incorrect static NAT: no ip nat inside source static 192.168.30.200 203.0.113.5",
+      "Create the correct static NAT: ip nat inside source static 192.168.30.20 203.0.113.5",
+      "Verify with 'show ip nat translations' that the mapping now shows 192.168.30.20 <-> 203.0.113.5",
+      "Test from the external host again."
+    ],
+    "concept_tag": "NAT"
+  },
+  {
+    "case_id": "C28",
+    "root_cause": "The NAT pool is fully allocated (10/10 addresses) and additional outbound connections are being dropped, causing intermittent loss of Internet access during high traffic periods.",
+    "confidence": "high",
+    "evidence": "show ip nat statistics reports 'total addresses 10, allocated 10 (100%)' and 'misses 37', indicating the pool is exhausted and translation attempts are missing.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip nat translation | include 203.0.113.",
+    "fix_steps": [
+      "Increase the size of the NAT pool to accommodate peak concurrent sessions, e.g., add more public addresses or expand the range.",
+      "Or enable PAT overload on the inside interface: interface GigabitEthernet0/0/0, ip nat inside; interface GigabitEthernet0/0/1, ip nat outside; ip nat inside source list <acl> pool INSIDE-POOL overload.",
+      "Verify the new pool size with 'show ip nat statistics' after changes.",
+      "Monitor for translation misses to confirm the issue is resolved."
+    ],
+    "concept_tag": "NAT"
+  },
+  {
+    "case_id": "C29",
+    "root_cause": "Guest VLAN traffic is not being filtered because no ACL is applied to the guest subinterface, allowing unrestricted routing to VLAN 30.",
+    "confidence": "medium",
+    "evidence": "The interface configuration for gi0/0/1.90 shows '(no ip access-group configured)', meaning the intended isolation ACL is absent.",
+    "osi_layer": "Layer 3/4",
+    "next_command": "show ip interface gi0/0/1.90 | include access list",
+    "fix_steps": [
+      "Create or edit an ACL that denies traffic from 192.168.90.0/24 to 192.168.30.0/24, e.g.:",
+      "  ip access-list extended GUEST_DENY",
+      "    deny ip 192.168.90.0 0.0.0.255 192.168.30.0 0.0.0.255",
+      "    permit ip any any",
+      "Apply the ACL inbound on the guest subinterface:",
+      "  interface GigabitEthernet0/0/1.90",
+      "    ip access-group GUEST_DENY in",
+      "Verify the ACL counters increment for denied traffic and that guests can no longer reach 192.168.30.20."
+    ],
+    "concept_tag": "ACL"
+  },
+  {
+    "case_id": "C30",
+    "root_cause": "The pre\u2011shared key configured on the AP ('CorpWifi2023') does not match the passphrase entered by the client ('CorpWiFi2023'), causing WPA2\u2011PSK authentication to fail.",
+    "confidence": "high",
+    "evidence": "AP config shows 'security wpa2 psk set-key ascii 0 CorpWifi2023' while the client is using passphrase 'CorpWiFi2023' (difference in the letter 'f' vs 'F').",
+    "osi_layer": "Layer 2",
+    "next_command": "show wlan client summary",
+    "fix_steps": [
+      "Correct the PSK on the AP to match the client: enter configuration mode, wlan NetSage-Corp, security wpa2 psk set-key ascii 0 CorpWiFi2023, then exit and write memory.",
+      "Alternatively, update the client passphrase to 'CorpWifi2023' to match the AP.",
+      "Verify the change with 'show running-config | section wlan' and re\u2011associate the laptop."
+    ],
+    "concept_tag": "Wireless"
+  },
+  {
+    "case_id": "C31",
+    "root_cause": "The Staff WLAN is incorrectly mapped to VLAN90, so clients receive an address from the guest subnet instead of the intended staff subnet.",
+    "confidence": "high",
+    "evidence": "WLAN summary shows 'NetSage-Staff' SSID (WLAN ID 1) is assigned to 'VLAN90' instead of VLAN20.",
+    "osi_layer": "Layer 2",
+    "next_command": "show wlan id 1",
+    "fix_steps": [
+      "Enter WLAN configuration mode: config wlan create 1 Staff",
+      "Set the correct VLAN: wlan 1 vlan 20",
+      "Verify the change: show wlan summary",
+      "Confirm clients now receive IPs from the staff subnet."
+    ],
+    "concept_tag": "Wireless"
+  },
+  {
+    "case_id": "C32",
+    "root_cause": "Co\u2011channel interference from two APs using the same channel (6) in overlapping coverage, causing degraded SNR and client disconnects at the edge of the radio cells.",
+    "confidence": "high",
+    "evidence": "AP1 and AP2 both report 'Channel: 6 (2437\u202fMHz)' and the note states 'Signal-to-noise ratio degraded in overlapping coverage zone'.",
+    "osi_layer": "Layer 1/2",
+    "next_command": "show controllers dot11Radio0 summary | include Noise",
+    "fix_steps": [
+      "Enter AP configuration mode on one AP (e.g., AP1) and change its channel to a non\u2011overlapping channel (1, 11, or 36/40/44/48 for 5\u202fGHz).",
+      "Repeat for the second AP, ensuring the two APs use different non\u2011overlapping channels.",
+      "Optionally enable auto\u2011RF power control: 'ap auto-rf enable' to let the controller adjust power levels and reduce overlap.",
+      "Verify after changes with 'show controllers dot11Radio0' on each AP and monitor client performance."
+    ],
+    "concept_tag": "Wireless"
+  }
+]

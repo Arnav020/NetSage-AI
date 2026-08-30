@@ -1,0 +1,717 @@
+{
+  "total_cases": 32,
+  "total_reviewed": 32,
+  "agreement_rate": 0.8438,
+  "by_concept": {
+    "VLAN": 4,
+    "Gateway": 4,
+    "DHCP": 4,
+    "DNS": 4,
+    "Routing": 4,
+    "ACL": 4,
+    "NAT": 4,
+    "Wireless": 4
+  },
+  "by_severity": {
+    "High": 9,
+    "Medium": 17,
+    "Low": 6
+  },
+  "by_osi_layer": {
+    "Layer 1/2": 1,
+    "Layer 2": 5,
+    "Layer 2/3": 1,
+    "Layer 3": 15,
+    "Layer 3/4": 4,
+    "Layer 7": 6
+  },
+  "decision_counts": {
+    "Accepted": 27,
+    "Edited": 4,
+    "Rejected": 1
+  },
+  "confidence_counts": {
+    "high": 24,
+    "medium": 7,
+    "low": 1
+  },
+  "decision_by_concept": {
+    "VLAN": {
+      "Accepted": 3,
+      "Edited": 1,
+      "Rejected": 0
+    },
+    "Gateway": {
+      "Accepted": 4,
+      "Edited": 0,
+      "Rejected": 0
+    },
+    "DHCP": {
+      "Accepted": 4,
+      "Edited": 0,
+      "Rejected": 0
+    },
+    "DNS": {
+      "Accepted": 3,
+      "Edited": 1,
+      "Rejected": 0
+    },
+    "Routing": {
+      "Accepted": 3,
+      "Edited": 1,
+      "Rejected": 0
+    },
+    "ACL": {
+      "Accepted": 4,
+      "Edited": 0,
+      "Rejected": 0
+    },
+    "NAT": {
+      "Accepted": 2,
+      "Edited": 1,
+      "Rejected": 1
+    },
+    "Wireless": {
+      "Accepted": 4,
+      "Edited": 0,
+      "Rejected": 0
+    }
+  },
+  "severity_by_decision": {
+    "Accepted": {
+      "High": 7,
+      "Medium": 15,
+      "Low": 5
+    },
+    "Edited": {
+      "High": 2,
+      "Medium": 1,
+      "Low": 1
+    },
+    "Rejected": {
+      "High": 0,
+      "Medium": 1,
+      "Low": 0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "concept_tag": "VLAN",
+      "severity": "High",
+      "ai_confidence": "high",
+      "human_decision": "Edited",
+      "ai_root_cause": "VLAN 20 is not permitted on the trunk between SW1 and SW2, so traffic for that VLAN is dropped at Layer 2.",
+      "corrected_root_cause": "The inbound ACL 101 on the VLAN 10 interface permits only SSH (TCP/22) to the server and then denies other traffic, including HTTP/HTTPS and ICMP, so the intended non-SSH traffic is blocked.",
+      "reviewer_notes": "The AI attributed the issue to no ACL being applied to the guest VLAN/subinterface and unrestricted routing to VLAN 30. That is a different fault from the evidence; the actual problem is ACL 101 on VLAN 10 restricting traffic to SSH.",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C02",
+      "concept_tag": "VLAN",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The access port is assigned to VLAN 50, but VLAN 50 does not exist or is inactive, so the port stays in an unusable state and never comes up.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.4286,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C03",
+      "concept_tag": "VLAN",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The access port fa0/6 is still configured for VLAN 10, so the PC continues to receive a Sales VLAN address and policies.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.6,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C04",
+      "concept_tag": "VLAN",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "Native VLAN mismatch on the trunk between SW1 and SW2; SW1 uses VLAN\u202f1 as native while SW2 uses VLAN\u202f99, causing untagged frames to be placed in the wrong VLAN and resulting in intermittent connectivity.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.7857,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C05",
+      "concept_tag": "Gateway",
+      "severity": "High",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "PC4 is using an incorrect default gateway (192.168.30.100) that does not exist on the router; the router's VLAN 30 interface is actually 192.168.30.1, so the host cannot reach any off\u2011subnet destination.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.6,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C06",
+      "concept_tag": "Gateway",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "PC5 has no default gateway configured, so it cannot forward traffic to any off\u2011subnet address and generates 'Destination host unreachable' locally.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.8333,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C07",
+      "concept_tag": "Gateway",
+      "severity": "High",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The VLAN 40 gateway interface is administratively shut down, so hosts cannot reach their default gateway.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.4545,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C08",
+      "concept_tag": "Gateway",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "Duplicate IP/MAC conflict on VLAN 20 \u2013 two different MAC addresses (0050.0000.AAAA and 0050.0000.BBBB) are associated with the gateway IP 192.168.20.1, causing ARP flapping and intermittent reachability.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.6,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C09",
+      "concept_tag": "DHCP",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The DHCP pool for VLAN\u202f10 is exhausted \u2013 it shows 254 leased addresses out of a /24, leaving no free addresses for new clients.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.6154,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C10",
+      "concept_tag": "DHCP",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The DHCP pool for VLAN\u202f30 is configured with an incorrect default\u2011router address (192.168.30.254) that does not exist on the router, so clients receive an unreachable gateway.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.5833,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C11",
+      "concept_tag": "DHCP",
+      "severity": "High",
+      "ai_confidence": "medium",
+      "human_decision": "Accepted",
+      "ai_root_cause": "DHCP requests from VLAN\u202f40 never reach the DHCP server because the router interface for that VLAN lacks a DHCP relay (ip helper-address) configuration.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5455,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C12",
+      "concept_tag": "DHCP",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The DHCP pool GUEST is configured with the wrong network (192.168.5.0/24) while the VLAN 50 interface is 192.168.50.1/24, so clients receive addresses that are not on the router's subnet and cannot reach their gateway.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C13",
+      "concept_tag": "DNS",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The PC has no DNS server configured (DNS Servers: 0.0.0.0), so it cannot resolve server1.netsage.local despite being able to reach the host by IP.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.375,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C14",
+      "concept_tag": "DNS",
+      "severity": "Medium",
+      "ai_confidence": "low",
+      "human_decision": "Edited",
+      "ai_root_cause": "The router can reach the DNS server at layer\u20113 (ping works) but DNS queries are not getting a response, most likely because UDP/TCP port\u202f53 traffic is being blocked (e.g., by an ACL on the interface toward the DNS server) or the DNS server is not listening on the address the router is using.",
+      "corrected_root_cause": "The PC is configured with the wrong DNS server address: 192.168.30.50 instead of the actual DNS server 192.168.30.5, so DNS queries are sent to the wrong host despite Layer-3 connectivity.",
+      "reviewer_notes": "AI correctly identified a DNS-specific failure, but speculated about port 53 filtering or the DNS service being down. The actual fault is the misconfigured DNS server IP.",
+      "osi_correct": false,
+      "answer_key_overlap": 0.1,
+      "low_overlap": true,
+      "quote_verdict": "PARAPHRASED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C15",
+      "concept_tag": "DNS",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The DNS zone does not contain an A record for printer1.netsage.local, so the name cannot be resolved even though the device is reachable by IP.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.3636,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C16",
+      "concept_tag": "DNS",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The client is configured to use only the public DNS server (8.8.8.8), which has no knowledge of the internal zone netsage.local, so internal names cannot be resolved.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.6,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C17",
+      "concept_tag": "Routing",
+      "severity": "High",
+      "ai_confidence": "medium",
+      "human_decision": "Accepted",
+      "ai_root_cause": "R1 has no route to the 192.168.60.0/24 network, so traffic from PC10 is dropped at R1.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C18",
+      "concept_tag": "Routing",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The two serial interfaces are configured with IP addresses that are not in the same /30 subnet, so they cannot communicate at Layer 3 despite the link being up.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.3571,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C19",
+      "concept_tag": "Routing",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "OSPF adjacency fails because R1 and R2 are configured in different OSPF areas (R1 area 0, R2 area 1), so they will never become neighbors and R1 will not learn R2's routes.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.6,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C20",
+      "concept_tag": "Routing",
+      "severity": "High",
+      "ai_confidence": "medium",
+      "human_decision": "Edited",
+      "ai_root_cause": "The default route is present, but traffic from internal VLANs likely never gets NATed before exiting the serial interface, so the ISP-simulated router drops the packets with no reply, causing the silent drop.",
+      "corrected_root_cause": "R1 has a default route using next-hop 10.0.0.10, which is not a valid reachable next hop on R1's connected 10.0.0.0/30 network, so the route resolves to a black hole.",
+      "reviewer_notes": "AI attributed the failure to the ISP-simulated router dropping traffic because of NAT. The actual fault occurs on R1: its configured next hop is invalid.",
+      "osi_correct": false,
+      "answer_key_overlap": 0.1538,
+      "low_overlap": true,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C21",
+      "concept_tag": "ACL",
+      "severity": "High",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The inbound ACL on the VLAN\u202f10 subinterface only permits SSH (port\u202f22) to the server and then denies all other IP traffic, so HTTP/HTTPS and ICMP are being blocked.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "AI root cause matches the evidence: the inbound ACL on VLAN 10 permits only SSH to the server and denies other traffic, including HTTP/HTTPS and ICMP.",
+      "osi_correct": true,
+      "answer_key_overlap": 0.2273,
+      "low_overlap": true,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C22",
+      "concept_tag": "ACL",
+      "severity": "Medium",
+      "ai_confidence": "medium",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The outbound ACL 102 on the VLAN 30 subinterface permits only new TCP connections to 192.168.30.20 port 80 and then denies everything else, so return traffic (e.g., TCP ACK/FIN or other protocols) from PC11 is being dropped, causing the one\u2011way communication.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.3571,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C23",
+      "concept_tag": "ACL",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The ACL denies the entire 192.168.10.0/24 subnet before the specific permit for 192.168.10.50, so traffic from .50 matches line 10 and is dropped.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.35,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "DERIVED",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C24",
+      "concept_tag": "ACL",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The ACL mask is too broad \u2013 0.0.1.255 matches both 192.168.10.0/24 and 192.168.11.0/24, so traffic from the new subnet is also denied.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.4286,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "FROM_CONTEXT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C25",
+      "concept_tag": "NAT",
+      "severity": "High",
+      "ai_confidence": "medium",
+      "human_decision": "Accepted",
+      "ai_root_cause": "NAT is defined but the interfaces lack the required 'ip nat inside' / 'ip nat outside' statements, so no traffic is being translated and the ISP router never sees internal packets.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C26",
+      "concept_tag": "NAT",
+      "severity": "Medium",
+      "ai_confidence": "medium",
+      "human_decision": "Rejected",
+      "ai_root_cause": "NAT overload ACL 1 only includes the 192.168.10.0/24 network, so traffic from VLAN 20 is not matched for NAT and therefore cannot reach the internet.",
+      "corrected_root_cause": "The NAT configuration uses a 10-address public NAT pool in one-to-one/non-overload mode. The pool is fully allocated, so additional translation requests fail.",
+      "reviewer_notes": "AI invented a 192.168.10.0/24 NAT-match subnet that was not provided by the evidence. The actual issue is exhaustion of the 10-address NAT pool, not a missing VLAN 20 NAT match.",
+      "osi_correct": true,
+      "answer_key_overlap": 0.4167,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "HALLUCINATED",
+      "evidence_passes": false
+    },
+    {
+      "case_id": "C27",
+      "concept_tag": "NAT",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The static NAT entry maps the wrong inside address (192.168.30.200) to the public IP, so external traffic is being translated to a non\u2011existent server.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.9,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C28",
+      "concept_tag": "NAT",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Edited",
+      "ai_root_cause": "The NAT pool is fully allocated (10/10 addresses) and additional outbound connections are being dropped, causing intermittent loss of Internet access during high traffic periods.",
+      "corrected_root_cause": "The NAT pool contains only 10 public addresses and is configured for one-to-one, non-overload translation. The pool is fully allocated, so new outbound translation attempts fail.",
+      "reviewer_notes": "AI identified pool exhaustion correctly, but the root cause is incomplete: it should explicitly identify the 10-address one-to-one pool and lack of PAT/overload rather than simply describing connections being dropped.",
+      "osi_correct": false,
+      "answer_key_overlap": 0.25,
+      "low_overlap": true,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C29",
+      "concept_tag": "Wireless",
+      "severity": "High",
+      "ai_confidence": "medium",
+      "human_decision": "Accepted",
+      "ai_root_cause": "Guest VLAN traffic is not being filtered because no ACL is applied to the guest subinterface, allowing unrestricted routing to VLAN 30.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.2222,
+      "low_overlap": true,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C30",
+      "concept_tag": "Wireless",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The pre\u2011shared key configured on the AP ('CorpWifi2023') does not match the passphrase entered by the client ('CorpWiFi2023'), causing WPA2\u2011PSK authentication to fail.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.4,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C31",
+      "concept_tag": "Wireless",
+      "severity": "Medium",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "The Staff WLAN is incorrectly mapped to VLAN90, so clients receive an address from the guest subnet instead of the intended staff subnet.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": false,
+      "answer_key_overlap": 0.5714,
+      "low_overlap": false,
+      "quote_verdict": "PARAPHRASED",
+      "identifier_verdict": "ASSERTED_ABSENT",
+      "evidence_passes": true
+    },
+    {
+      "case_id": "C32",
+      "concept_tag": "Wireless",
+      "severity": "Low",
+      "ai_confidence": "high",
+      "human_decision": "Accepted",
+      "ai_root_cause": "Co\u2011channel interference from two APs using the same channel (6) in overlapping coverage, causing degraded SNR and client disconnects at the edge of the radio cells.",
+      "corrected_root_cause": "",
+      "reviewer_notes": "",
+      "osi_correct": true,
+      "answer_key_overlap": 0.5,
+      "low_overlap": false,
+      "quote_verdict": "QUOTED",
+      "identifier_verdict": "LITERAL",
+      "evidence_passes": true
+    }
+  ],
+  "scoring": {
+    "concept_accuracy": 0.875,
+    "osi_accuracy": 0.7188,
+    "root_cause_score": 0.9062,
+    "by_confidence": {
+      "high": {
+        "n": 24,
+        "accepted_rate": 0.9167,
+        "root_cause_score": 0.9583,
+        "osi_accuracy": 0.75
+      },
+      "medium": {
+        "n": 7,
+        "accepted_rate": 0.7143,
+        "root_cause_score": 0.7857,
+        "osi_accuracy": 0.7143
+      },
+      "low": {
+        "n": 1,
+        "accepted_rate": 0.0,
+        "root_cause_score": 0.5,
+        "osi_accuracy": 0.0
+      }
+    },
+    "osi_confusion": [
+      {
+        "expected": "Layer 3",
+        "predicted": "Layer 3/4",
+        "count": 3
+      },
+      {
+        "expected": "Layer 3",
+        "predicted": "Layer 2",
+        "count": 2
+      },
+      {
+        "expected": "Layer 7",
+        "predicted": "Layer 3",
+        "count": 2
+      },
+      {
+        "expected": "Layer 7",
+        "predicted": "Layer 3/4",
+        "count": 1
+      },
+      {
+        "expected": "Layer 2/3",
+        "predicted": "Layer 2",
+        "count": 1
+      }
+    ],
+    "answer_key_overlap": 0.4756,
+    "answer_key_agreement": {
+      "low_overlap_threshold": 0.34,
+      "flagged_by_overlap": [
+        "C14",
+        "C20",
+        "C21",
+        "C28",
+        "C29"
+      ],
+      "corrected_by_human": [
+        "C01",
+        "C14",
+        "C20",
+        "C26",
+        "C28"
+      ],
+      "flagged_and_corrected": [
+        "C14",
+        "C20",
+        "C28"
+      ],
+      "flagged_but_accepted": [
+        "C21",
+        "C29"
+      ],
+      "corrected_but_not_flagged": [
+        "C01",
+        "C26"
+      ],
+      "precision": 0.6,
+      "recall": 0.6
+    }
+  },
+  "evidence": {
+    "verbatim_quote_rate": 0.9375,
+    "no_hallucinated_identifier_rate": 0.9688,
+    "identifier_verdict_counts": {
+      "LITERAL": 18,
+      "FROM_CONTEXT": 4,
+      "DERIVED": 4,
+      "ASSERTED_ABSENT": 5,
+      "HALLUCINATED": 1
+    },
+    "flagged_cases": [
+      {
+        "case_id": "C26",
+        "concept_tag": "NAT",
+        "hallucinated": [
+          "192.168.20.0/24"
+        ],
+        "evidence": "show access-lists 1 displays only '10 permit 192.168.10.0 0.0.0.255' and no entry for 192.168.20.0/24."
+      }
+    ]
+  }
+}
